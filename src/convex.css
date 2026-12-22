@@ -94,4 +94,14 @@
 .mb #top{background:var(--canvas)}
 .mb .lgi button[aria-pressed=true]{background:var(--track)}
 .mb .tip{border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.rng{display:flex;flex-direction:column;gap:6px;padding:10px 6px 2px;border-top:1px solid var(--line);margin-top:6px}
+.rtrack{position:relative;height:34px;color:var(--muted)}
+.rtrack svg{position:absolute;inset:3px 0;width:100%;height:28px}
+.rsel{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 14%,transparent);border-left:2px solid var(--accent);border-right:2px solid var(--accent);border-radius:4px;pointer-events:none}
+.rtrack input{position:absolute;inset:0;width:100%;height:34px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.rtrack input::-webkit-slider-runnable-track{background:none;height:34px}
+.rtrack input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:16px;height:34px;border-radius:5px;background:var(--accent);border:2px solid var(--canvas);cursor:ew-resize}
+.rtrack input::-moz-range-thumb{pointer-events:auto;width:12px;height:30px;border-radius:5px;background:var(--accent);border:2px solid var(--canvas);cursor:ew-resize}
+.rtrack input::-moz-range-track{background:none}
+.rtrack input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--strong);outline-offset:1px}
 </style>

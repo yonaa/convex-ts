@@ -34,6 +34,13 @@ await click($('.lgt [data-hi="gar"]')); ok($$('path.ln.dim').length === 7 && $('
 ok(/leads at Week 52/.test($('.ins').textContent) && /ranks/.test($('.ins').textContent), 'generated summary');
 await click($('[data-act="sum"]')); ok($('.lay.nosum') && !$('.ins'), 'summary hides, chart takes the room');
 await click($('[data-act="sum"]'));
+// range slider: weeks default to the latest 10 of 26; the start handle and presets change the window
+ok($$('[data-r]').length === 2 && /Week 43 – Week 52/.test($('.rng').textContent) && /10 of 26/.test($('.rng').textContent), 'range default latest 10 weeks');
+{ const a = $('[data-r="a"]'); a.value = '30'; a.dispatchEvent(new d.defaultView.Event('change', { bubbles: true })); await sleep(); ok(/Week 50 – Week 52/.test($('.rng').textContent), 'start handle clamps to 3 points'); }
+await click($('[data-rng="26"]')); ok(/26 of 26/.test($('.rng').textContent) && /Week 27/.test($('#svg').textContent), 'preset all weeks');
+await click($('[data-grain="days"]')); ok(/14 of 60/.test($('.rng').textContent), 'days keep their own range');
+await click($('[data-grain="hours"]')); ok(!$('.rng'), 'no range slider for hours');
+await click($('[data-grain="weeks"]')); await click($('[data-rng="10"]'));
 // drill station > category > program > segment
 await click($('[data-drill="nus"]')); ok($$('path.ln').length === 4 && /Nusa TV by category/.test($('h1').textContent), 'category level');
 await click($('[data-drill="news"]')); ok($$('path.ln').length === 5 && $('[data-grain="hours"]').disabled, 'program level, hours disabled');

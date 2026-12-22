@@ -56,8 +56,8 @@ const PUT_HOUR = [8, 5, 4, 4, 6, 12, 18, 16, 12, 11, 11, 12, 14, 13, 12, 13, 17,
 
 const GRAINS = {
   years: { n: 'Years', count: 5, label: i => String(TODAY.getFullYear() - 4 + i) },
-  weeks: { n: 'Weeks', count: 10, label: i => 'Week ' + (43 + i) },
-  days: { n: 'Days', count: 14, label: i => { const d = new Date(TODAY); d.setDate(d.getDate() - 13 + i); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); } },
+  weeks: { n: 'Weeks', count: 26, win: 10, label: i => 'Week ' + (27 + i) },
+  days: { n: 'Days', count: 60, win: 14, label: i => { const d = new Date(TODAY); d.setDate(d.getDate() - 59 + i); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); } },
   hours: { n: 'Hours', count: 24, label: i => String(i).padStart(2, '0') + ':00' },
   minutes: { n: 'Minutes', count: 60, label: i => '19:' + String(i).padStart(2, '0') },
 };

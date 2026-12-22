@@ -12,7 +12,7 @@ const allF = () => Object.fromEntries([['city', CITIES.map(c => c[0])], ...Objec
 const fresh = () => ({ v: 1, grain: 'weeks', metric: 'share', path: [], hi: null, sum: true, compet: false, gl: false, theme: '', f: allF() });
 let S, pop = null, drawer = false, hover = null, ready = false, D = null, geo = null;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-const okS = x => x && x.v === 1 && GRAINS[x.grain] && METRICS[x.metric] && Array.isArray(x.path) && x.path.length <= 3 && x.f && Object.keys(allF()).every(k => Array.isArray(x.f[k]));
+const okS = x => x && x.v === 1 && (x.rng == null || typeof x.rng === 'object') && GRAINS[x.grain] && METRICS[x.metric] && Array.isArray(x.path) && x.path.length <= 3 && x.f && Object.keys(allF()).every(k => Array.isArray(x.f[k]));
 if (!okS(S)) S = fresh();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
 
@@ -46,6 +46,7 @@ const build = () => {
   const hh = level() === 3 ? String(progs(cid).find(x => x.id === pid).h).padStart(2, '0') : null;
   const xs = Array.from({ length: n }, (_, t) => hh ? hh + ':' + String(t).padStart(2, '0') : GRAINS[g].label(t));
   const out = { g, xs, series: [], bands: [], segs: [] };
+  const rg = rangeOf(g);
   if (level() === 0) out.series = STATIONS.map(s => ({ id: s.id, n: s.n, c: s.c, drill: true, pts: xs.map((_, t) => conv(shares(g, t)[s.id], put(g, t), u)) }));
   if (level() === 1) out.series = CATEGORIES.map((c, i) => ({ id: c.id, n: c.n, c: `var(--s${i + 1})`, drill: true, pts: xs.map((_, t) => conv(shares(g, t)[sid] * c.w[sid] * (1 + .12 * hash(sid, c.id, g, t)), put(g, t), u)) }));
   if (level() === 2) out.series = progs(cid).map((p, i) => ({ id: p.id, n: p.n, c: `var(--s${i + 1})`, drill: true, sub: String(p.h).padStart(2, '0') + ':00', pts: xs.map((_, t) => conv(shares('hours', p.h)[sid] * CAT(cid).w[sid] * 2.2 * (1 + .35 * hash(p.id, sid)) * (1 + .1 * hash(p.id, sid, g, t)), PUT_HOUR[p.h], u)) }));
@@ -61,7 +62,20 @@ const build = () => {
     out.gl = v.map((x, m) => { if (!m) return { gain: 0, loss: 0 }; const loss = v[m - 1] * (.025 + (inCB(m) ? .07 : 0)) * (1 + .3 * Math.abs(hash('l', pid, m))), gain = Math.max(0, x - v[m - 1] + loss); return { gain, loss: gain - (x - v[m - 1]) }; });
     out.segs = segs; out.bands = segs.map(([s, l], i) => [s + l, segs[i + 1]?.[0] ?? 60]).filter(([a, b]) => b > a); out.prog = p; out.segAt = segAt;
   }
+  if (rg) { out.full = { xs: out.xs, series: out.series }; out.rg = rg; out.xs = xs.slice(rg[0], rg[1] + 1); out.series = out.series.map(se => ({ ...se, pts: se.pts.slice(rg[0], rg[1] + 1) })); }
   return out;
+};
+/* Weeks and days keep a longer history; the range slider picks the window shown (at least 3 points). */
+const rangeOf = g => { const G = GRAINS[g]; if (!G.win) return null; const r = S.rng?.[g], n = G.count; return Array.isArray(r) && r[0] >= 0 && r[1] < n && r[1] - r[0] >= 2 ? r : [n - G.win, n - 1]; };
+const setRange = (g, a, b, moved) => { const n = GRAINS[g].count; a = Math.max(0, Math.min(n - 3, a)); b = Math.max(2, Math.min(n - 1, b)); if (b - a < 2) moved === 'a' ? a = b - 2 : b = a + 2; S.rng = { ...(S.rng || {}), [g]: [a, b] }; };
+const rangeBar = () => {
+  if (!D?.rg) return '';
+  const g = D.g, n = GRAINS[g].count, [a, b] = D.rg, f = D.full.series.find(x => x.id === S.hi) || D.full.series[0], v = f.pts.map(p => p[S.metric]), mx = Math.max(...v), mn = Math.min(...v);
+  const path = v.map((y, i) => `${i ? 'L' : 'M'}${(i / (n - 1) * 100).toFixed(2)},${(26 - (y - mn) / (mx - mn || 1) * 22).toFixed(2)}`).join('');
+  const L = a / (n - 1) * 100, R = b / (n - 1) * 100, presets = [[GRAINS[g].win, 'Latest ' + GRAINS[g].win], [n, 'All ' + n]];
+  return `<div class="rng" aria-label="Time range"><div class="row wrap" style="justify-content:space-between;gap:6px"><span class="s muted">Showing <b class="strong">${esc(D.full.xs[a])} – ${esc(D.full.xs[b])}</b> · ${b - a + 1} of ${n} ${GRAINS[g].n.toLowerCase()}</span><span class="row" style="gap:4px">${presets.map(([k, l]) => `<button class="btn q sm" data-rng="${k}" aria-pressed="${b === n - 1 && b - a + 1 === k}">${l}</button>`).join('')}</span></div>
+    <div class="rtrack"><svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"/></svg><div class="rsel" style="left:${L}%;width:${R - L}%"></div>
+    <input type="range" min="0" max="${n - 1}" value="${a}" data-r="a" aria-label="Range start" aria-valuetext="${esc(D.full.xs[a])}"><input type="range" min="0" max="${n - 1}" value="${b}" data-r="b" aria-label="Range end" aria-valuetext="${esc(D.full.xs[b])}"></div></div>`;
 };
 
 /* ---------- formatting ---------- */
@@ -184,7 +198,7 @@ const render = () => {
   const metrics = Object.entries(METRICS).map(([k, x]) => `<button aria-pressed="${S.metric === k && !(lv === 3 && S.gl)}" data-metric="${k}">${x.n}</button>`).join('') + (lv === 3 ? `<button aria-pressed="${S.gl}" data-act="gl">Gain and loss</button>` : '');
   const title = lv === 3 ? D?.prog.n || PROGRAMS[S.path[1]].find((_, i) => S.path[1] + i === S.path[2])?.[0] : ['TV audience by station', `${STATION(S.path[0])?.n} by category`, `${CAT(S.path[1])?.n} programs on ${STATION(S.path[0])?.n}`][lv];
   const body = empty ? `<div class="card empty"><p class="strong">No audience selected for ${esc(empty[1])}.</p><p class="muted">Pick at least one value to see the numbers.</p><button class="btn sm" data-all="${empty[0]}">Select all</button></div>`
-    : `<div class="chart">${kpiHead()}${legend()}<div id="chart" style="position:relative">${ready ? '' : '<div class="skel" role="status" aria-label="Loading chart"></div>'}</div></div>
+    : `<div class="chart">${kpiHead()}${legend()}<div id="chart" style="position:relative">${ready ? '' : '<div class="skel" role="status" aria-label="Loading chart"></div>'}</div>${rangeBar()}</div>
       ${lv === 3 ? `<div class="key"><span><span class="bx"></span>CB = commercial break</span><span>Dashed line = segment start</span>${S.gl ? `<span>${sw('var(--gain)')}Tuned in</span><span>${sw('var(--loss)')}Left</span>` : ''}<label class="chk" style="padding:0"><input type="checkbox" data-act="compet" ${S.compet ? 'checked' : ''}>Show competitors in this slot</label></div>` : ''}
       <p class="s muted">Hover the chart, or focus it and use the arrow keys, to read values.${lv < 3 ? ' Tap a name to highlight it; the arrow opens the next level.' : ''}</p>`;
   $('#view').innerHTML = `<div class="title"><div><h1 style="font-size:26px">${esc(title)}</h1><p class="muted s">${lv === 3 ? esc(STATION(S.path[0]).n) + (D ? ` · ${String(D.prog.h).padStart(2, '0')}:00–${String(D.prog.h + 1).padStart(2, '0')}:00` : '') + ' · ' : ''}${esc(audienceText())}</p></div>
@@ -208,6 +222,7 @@ document.addEventListener('click', e => {
   if (d.theme != null) { S.theme = d.theme; pop = null; return safe(); }
   if (d.style) { S.style = d.style; pop = null; return safe(); }
   if (d.grain) { if (!b.disabled) { S.grain = d.grain; hover = null; safe(); } return; }
+  if (d.rng) { const n = GRAINS[D.g].count; setRange(D.g, n - +d.rng, n - 1); hover = null; return safe(); }
   if (d.metric) { S.metric = d.metric; S.gl = false; return safe(); }
   if (d.hi) { S.hi = S.hi === d.hi ? null : d.hi; return safe(); }
   if (d.drill) { S.path.push(d.drill); S.hi = null; hover = null; return safe(); }
@@ -224,7 +239,9 @@ document.addEventListener('change', e => {
   const el = e.target;
   if (el.dataset.f) { const k = el.dataset.f, s = sel(k); el.checked ? s.add(el.value) : s.delete(el.value); S.f[k] = allF()[k].filter(v => s.has(v)); safe(); $(`[data-f="${k}"][value="${el.value}"]`)?.focus(); }
   if (el.dataset.act === 'compet') { S.compet = el.checked; safe(); }
+  if (el.dataset.r && D?.rg) { const [a, b] = D.rg, w = el.dataset.r; setRange(D.g, w === 'a' ? +el.value : a, w === 'b' ? +el.value : b, w); hover = null; safe(); $(`[data-r="${w}"]`)?.focus(); }
 });
+document.addEventListener('input', e => { const el = e.target; if (!el.dataset.r || !D?.rg) return; const n = GRAINS[D.g].count, i = [...document.querySelectorAll('[data-r]')].map(x => +x.value), sel = $('.rsel'); sel.style.left = Math.min(...i) / (n - 1) * 100 + '%'; sel.style.width = Math.abs(i[1] - i[0]) / (n - 1) * 100 + '%'; });
 const idxAt = clientX => { const r = $('#svg').getBoundingClientRect(), x = (clientX - r.left) * geo.W / (r.width || geo.W); return Math.max(0, Math.min(geo.n - 1, Math.round((x - geo.m.l) / geo.pw * (geo.n - 1)))); };
 document.addEventListener('pointermove', e => { if (e.target.id === 'hit' && geo) showHover(idxAt(e.clientX)); });
 document.addEventListener('pointerout', e => { if (e.target.id === 'hit') showHover(null); });
