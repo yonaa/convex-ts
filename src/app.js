@@ -167,7 +167,7 @@ const insights = () => {
     out.push(`${esc(ch[0][0].n)} grew the most since ${D.xs[0]} (${signed(ch[0][1])}); ${esc(ch.at(-1)[0].n)} ${ch.at(-1)[1] < 0 ? 'fell the most' : 'grew the least'} (${signed(ch.at(-1)[1])}).`);
     const h = D.series.find(se => se.id === S.hi); if (h) out.push(`${esc(h.n)} ranks ${r.indexOf(h) + 1} of ${r.length} at ${D.xs[n - 1]}.`);
   }
-  out.push(`Audience: ${esc(audienceText())}; about ${grp(universe())} thousand people.`);
+  out.push(`Audience: ${esc(audienceText())}; about ${universe() >= 1000 ? (universe() / 1000).toFixed(1) + " million" : grp(universe()) + " thousand"} people.`);
   return `<ol class="ins">${out.map((x, i) => `<li><b class="k">${i + 1}</b><span>${x}</span></li>`).join('')}</ol>`;
 };
 
