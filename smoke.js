@@ -55,6 +55,8 @@ await click($('[data-none="age"]')); ok(/No audience selected for Age/.test($('#
 await click($('.empty [data-all="age"]')); ok($('#svg'), 'recover from empty');
 await click($('[data-act="clearf"]')); ok(!/Clear all/.test($('.filters').textContent), 'clear all filters');
 await click($('[data-pop="me"]')); await click($('[data-theme="light"]')); ok(d.body.classList.contains('light'), 'light theme');
+await click($('#top [data-style="mb"]')); ok(d.body.classList.contains('mb') && JSON.parse(w.localStorage.getItem('convex-ts-v1')).style === 'mb', 'Mebius style switch');
+await click($('#top [data-style="tb"]')); ok(!d.body.classList.contains('mb'), 'back to Time Blocking style');
 ok(!errs.length, 'no runtime errors ' + errs.join('|'));
 console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.log('CRASH', e.message); process.exit(1); });

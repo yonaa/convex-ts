@@ -172,8 +172,9 @@ const crumbs = () => {
   return `<nav class="crumbs" aria-label="Drill level">${items.map(([l, d], i) => (i ? '<i>›</i>' : '') + (i === items.length - 1 ? `<span aria-current="page">${esc(l)}</span>` : `<a href="#" data-up="${d}">${esc(l)}</a>`)).join('')}${level() < 3 ? `<i>›</i><span class="s" style="font-weight:500">${['Pick a station', 'Pick a category', 'Pick a program'][level()]}</span>` : ''}</nav>`;
 };
 const shell = () => { $('#top').innerHTML = `<div class="logo"><b></b>Convex <small>TV audience</small></div><span class="sp"></span>
-  <div class="ddw"><button class="dd" data-pop="me" aria-haspopup="true" aria-expanded="${pop === 'me'}" aria-label="Account and theme"><span class="av" style="--c:#2b7b77">RP</span><span class="dsk">Rani</span> ${CHEV}</button>${pop === 'me' ? `<div class="pop" role="menu"><div style="padding:8px 12px"><div class="strong">${USER.n}</div><div class="s muted">${USER.role}</div></div><div class="over" style="padding:6px 12px">Theme</div>${[['', 'System'], ['dark', 'Dark'], ['light', 'Light']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${S.theme === k}" data-theme="${k}">${l}</button>`).join('')}<button role="menuitem" data-act="reset">Reset view</button></div>` : ''}</div>`; };
-const applyTheme = () => { const a = document.documentElement.dataset.theme, th = S.theme || a || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); document.body.classList.toggle('light', th === 'light'); };
+  <div class="sg dsk" role="group" aria-label="Visual style">${[['tb', 'Time Blocking'], ['mb', 'Mebius']].map(([k, l]) => `<button aria-pressed="${(S.style || 'tb') === k}" data-style="${k}">${l}</button>`).join('')}</div>
+  <div class="ddw"><button class="dd" data-pop="me" aria-haspopup="true" aria-expanded="${pop === 'me'}" aria-label="Account and theme"><span class="av" style="--c:#2b7b77">RP</span><span class="dsk">Rani</span> ${CHEV}</button>${pop === 'me' ? `<div class="pop" role="menu"><div style="padding:8px 12px"><div class="strong">${USER.n}</div><div class="s muted">${USER.role}</div></div><div class="over" style="padding:6px 12px">Theme</div>${[['', 'System'], ['dark', 'Dark'], ['light', 'Light']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${S.theme === k}" data-theme="${k}">${l}</button>`).join('')}<div class="over" style="padding:6px 12px">Style</div>${[['tb', 'Time Blocking'], ['mb', 'Mebius']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${(S.style || 'tb') === k}" data-style="${k}">${l}</button>`).join('')}<button role="menuitem" data-act="reset">Reset view</button></div>` : ''}</div>`; };
+const applyTheme = () => { const a = document.documentElement.dataset.theme, th = S.theme || a || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); document.body.classList.toggle('light', th === 'light'); document.body.classList.toggle('mb', S.style === 'mb'); };
 const sw = c => `<span style="display:inline-block;width:14px;height:10px;border-radius:2px;background:${c}"></span>`;
 const render = () => {
   applyTheme(); shell();
@@ -205,6 +206,7 @@ document.addEventListener('click', e => {
   if (b.tagName === 'A') e.preventDefault();
   if (d.pop) { pop = pop === d.pop ? null : d.pop; return safe(); }
   if (d.theme != null) { S.theme = d.theme; pop = null; return safe(); }
+  if (d.style) { S.style = d.style; pop = null; return safe(); }
   if (d.grain) { if (!b.disabled) { S.grain = d.grain; hover = null; safe(); } return; }
   if (d.metric) { S.metric = d.metric; S.gl = false; return safe(); }
   if (d.hi) { S.hi = S.hi === d.hi ? null : d.hi; return safe(); }
@@ -216,7 +218,7 @@ document.addEventListener('click', e => {
   if (d.act === 'drawer') { drawer = !drawer; return safe(); }
   if (d.act === 'sum') { S.sum = !S.sum; return safe(); }
   if (d.act === 'gl') { S.gl = !S.gl; return safe(); }
-  if (d.act === 'reset') { const th = S.theme; S = fresh(); S.theme = th; pop = null; drawer = false; return safe(); }
+  if (d.act === 'reset') { const th = S.theme, st = S.style; S = fresh(); S.theme = th; S.style = st; pop = null; drawer = false; return safe(); }
 });
 document.addEventListener('change', e => {
   const el = e.target;
