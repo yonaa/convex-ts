@@ -1,0 +1,19 @@
+# Convex: TV audience time series
+
+Clickable demo of a TV audience explorer, rebuilt from the "Convex - Time Series Analysis" design in the Time Blocking style. Fictional stations, programs, audience sizes and numbers.
+
+- Live demo: https://yonaa.github.io/convex-ts/
+- Single self-contained page: `index.html` (vanilla JS, SVG charts, state in localStorage)
+- Source: `src/` (head, TB base CSS, convex CSS, embedded fonts, seeded data library, app); `./build.sh` builds `index.html`
+- Test: `node smoke.js` (jsdom; set `JSDOM_PATH` if jsdom lives elsewhere)
+
+## What changed from the design
+
+1. Real y-axis scale and unit for TVR, share and viewers (no "xxxx").
+2. Time axes always run forward; minute view follows the program air time.
+3. Fictional stations and programs; initials avatar instead of a photo.
+4. Summary is generated from the chart and sits beside it, not over it; it can be hidden.
+5. End labels are spaced so they never overlap; legend list beside the chart.
+6. One highlighted line, the rest grey; single-colour program line; gain and loss as two neutral hues with a key.
+7. Hover and keyboard tooltip, empty state for an empty filter, loading skeleton, CB legend, filter counts with clear-all, phone layout with a filter drawer.
+8. No hidden leftover frames: only the screens that are used.
