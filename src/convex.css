@@ -1,8 +1,8 @@
 /* mebius-inspired chart card: headline + delta chip, top legend, inverted tooltip pill */
 .kh{display:flex;flex-direction:column;gap:4px;padding:4px 6px 10px}
 .kh .ic{width:22px;height:22px;border-radius:7px;opacity:.9}
-.kh .big{font:500 32px/1.1 'Tomorrow';color:var(--strong)}
-.chipd{font:600 12px 'Tomorrow';padding:2px 8px;border-radius:20px}
+.kh .big{font:500 32px/1.1 'Libre Franklin',sans-serif;color:var(--strong)}
+.chipd{font:600 12px 'Libre Franklin',sans-serif;padding:2px 8px;border-radius:20px}
 .chipd.up{background:var(--usoft);color:var(--up)}.chipd.dn{background:var(--wsoft);color:var(--warn)}
 .lgt{display:flex;flex-wrap:wrap;gap:4px 6px;padding:0 4px 10px}
 .lgi{display:inline-flex;align-items:center;border-radius:10px}
@@ -30,14 +30,14 @@
 .filters details{border-bottom:1px solid var(--line)}
 .filters summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;cursor:pointer;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--strong);list-style:none}
 .filters summary::-webkit-details-marker{display:none}
-.filters summary .n{font:600 11px 'Tomorrow';padding:1px 7px;border-radius:20px;background:var(--asoft);color:var(--accent);text-transform:none}
+.filters summary .n{font:600 11px 'Libre Franklin',sans-serif;padding:1px 7px;border-radius:20px;background:var(--asoft);color:var(--accent);text-transform:none}
 .filters summary svg{transition:transform .15s}.filters details[open] summary svg{transform:rotate(180deg)}
 .filters .chk{padding:4px 0;font-size:14px}
 .filters .opts{padding:0 0 8px}
 .chart{background:var(--surface);border-radius:15px;padding:14px 14px 8px;position:relative;min-width:0}
 .chart svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
 .chart svg:focus-visible{outline:2px solid var(--accent);border-radius:8px}
-.ax{font:500 11px 'Tomorrow';fill:var(--muted)}
+.ax{font:500 11px 'Libre Franklin',sans-serif;fill:var(--muted)}
 .axt{font:700 11px 'Libre Franklin';fill:var(--muted)}
 .grid{stroke:var(--line2);stroke-width:1;opacity:.55}
 .ln{fill:none;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
@@ -61,7 +61,7 @@
 .side{display:flex;flex-direction:column;gap:15px;position:sticky;top:80px}
 .ins{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
 .ins li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:14px}
-.ins b.k{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--asoft);color:var(--accent);font:600 11px 'Tomorrow'}
+.ins b.k{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--asoft);color:var(--accent);font:600 11px 'Libre Franklin',sans-serif}
 .key{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
 .key span{display:inline-flex;align-items:center;gap:6px}
 .key .bx{width:14px;height:12px;border-radius:3px;background:var(--band);border:1px solid var(--line2)}
