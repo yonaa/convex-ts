@@ -72,7 +72,7 @@ const nice = mx => { const p = 10 ** Math.floor(Math.log10(mx || 1)), f = mx / p
 /* ---------- chart (SVG) ---------- */
 const chart = () => {
   const box = $('#chart'); if (!box) return;
-  const W = Math.max(300, (box.clientWidth || 928) - 28), mob = W < 560, H = mob ? 300 : 430, gl = level() === 3 && S.gl, seg = level() === 3;
+  const W = Math.max(300, box.clientWidth || 900), mob = W < 560, H = mob ? 300 : 430, gl = level() === 3 && S.gl, seg = level() === 3;
   const m = { l: mob ? 42 : 58, r: mob ? 8 : 120, t: seg ? 58 : 24, b: 32 }, pw = W - m.l - m.r, ph = H - m.t - m.b, n = D.xs.length;
   const X = i => m.l + (n === 1 ? pw / 2 : i / (n - 1) * pw);
   let Y, yticks, yl;
@@ -82,6 +82,7 @@ const chart = () => {
   let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(yl)}, by ${GRAINS[D.g].n.toLowerCase()}. Use the arrow keys to read values." tabindex="0" id="svg"><text class="axt" x="0" y="11">${esc(yl)}</text>`;
   s += yticks.map(v => `<line class="grid" x1="${m.l}" x2="${m.l + pw}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${gl ? grp(Math.abs(v)) : fmt(v)}</text>`).join('');
   s += D.xs.map((x, i) => i % step === 0 ? `<text class="ax" x="${X(i)}" y="${H - 10}" text-anchor="middle">${esc(x)}</text>` : '').join('');
+  s += '<g id="band"></g>';
   if (seg) {
     const cw = pw / (n - 1);
     s += D.bands.map(([a, b]) => `<g class="cb"><rect x="${X(a) - cw / 2}" y="${m.t}" width="${(b - a) * cw}" height="${ph}"/><text x="${X((a + b - 1) / 2)}" y="${m.t + ph - 6}" text-anchor="middle">CB</text></g>`).join('');
@@ -89,9 +90,11 @@ const chart = () => {
   }
   if (gl) {
     const bw = Math.max(2, pw / n * .7);
-    s += `<line x1="${m.l}" x2="${m.l + pw}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)"/>` + D.gl.map((x, i) => `<rect x="${X(i) - bw / 2}" y="${Y(x.gain)}" width="${bw}" height="${Y(0) - Y(x.gain)}" fill="var(--gain)"/><rect x="${X(i) - bw / 2}" y="${Y(0)}" width="${bw}" height="${Y(-x.loss) - Y(0)}" fill="var(--loss)"/>`).join('');
+    s += `<line x1="${m.l}" x2="${m.l + pw}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)"/>` + D.gl.map((x, i) => `<rect x="${X(i) - bw / 2}" y="${Y(x.gain)}" width="${bw}" height="${Y(0) - Y(x.gain)}" rx="2" fill="var(--gain)"/><rect x="${X(i) - bw / 2}" y="${Y(0)}" width="${bw}" height="${Y(-x.loss) - Y(0)}" rx="2" fill="var(--loss)"/>`).join('');
   } else {
     const focus = seg ? D.series[0].id : D.series.some(x => x.id === S.hi) ? S.hi : null;
+    const fs = D.series.find(x => x.id === focus);
+    if (fs) s += `<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${fs.c};stop-opacity:.16"/><stop offset="1" style="stop-color:${fs.c};stop-opacity:0"/></linearGradient></defs><path fill="url(#ga)" d="${fs.pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p[S.metric]).toFixed(1)).join('')}L${X(n - 1)} ${m.t + ph}L${X(0)} ${m.t + ph}Z"/>`;
     s += D.series.slice().sort((a, b) => (a.id === focus) - (b.id === focus)).map(se => `<path class="ln ${focus && se.id !== focus ? 'dim' : focus ? 'hi' : ''}" style="stroke:${se.c}" d="${se.pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p[S.metric]).toFixed(1)).join('')}"/>`).join('');
     if (!mob) {
       // End labels sorted by value and pushed apart so they never overlap.
@@ -108,7 +111,9 @@ const chart = () => {
 const showHover = i => {
   const tip = $('#tip'); if (!tip || !geo) return;
   hover = i; const { X, Y, m, ph, W, gl } = geo;
-  if (i == null) { $('#hov').innerHTML = ''; tip.hidden = true; return; }
+  if (i == null) { $('#hov').innerHTML = ''; $('#band').innerHTML = ''; tip.hidden = true; return; }
+  const cw = Math.max(8, Math.min(44, geo.pw / Math.max(1, geo.n - 1)));
+  $('#band').innerHTML = `<rect x="${X(i) - cw / 2}" y="${m.t}" width="${cw}" height="${ph}" rx="6" fill="var(--asoft)"/>`;
   const focus = level() === 3 ? D.series[0].id : S.hi, row = (c, l, v, dim) => `<div class="r" ${dim ? 'style="opacity:.55"' : ''}><i style="background:${c}"></i><span class="ell">${esc(l)}</span><span class="num">${v}</span></div>`;
   $('#hov').innerHTML = `<line class="xh" x1="${X(i)}" x2="${X(i)}" y1="${m.t}" y2="${m.t + ph}"/>` + (gl ? '' : D.series.filter(se => !focus || se.id === focus).map(se => `<circle cx="${X(i)}" cy="${Y(se.pts[i][S.metric])}" r="4" style="fill:${se.c}" stroke="var(--surface)" stroke-width="2"/>`).join(''));
   let body;
@@ -118,12 +123,20 @@ const showHover = i => {
       + (S.compet && !gl ? '<div class="muted" style="margin-top:4px">Top competitors</div>' + D.series.slice(1).sort((a, b) => b.pts[i][S.metric] - a.pts[i][S.metric]).slice(0, 3).map(se => row(se.c, se.n, fmt(se.pts[i][S.metric]))).join('') : '');
   } else body = `<div class="strong">${esc(D.xs[i])}</div>` + D.series.slice().sort((a, b) => b.pts[i][S.metric] - a.pts[i][S.metric]).map(se => row(se.c, se.n, fmt(se.pts[i][S.metric]), focus && se.id !== focus)).join('');
   tip.innerHTML = body; tip.hidden = false;
-  const bw = $('#chart').clientWidth || W + 28, sx = (bw - 28) / W, x = X(i) * sx + 14, tw = tip.offsetWidth || 200;
+  const bw = $('#chart').clientWidth || W, sx = bw / W, x = X(i) * sx, tw = tip.offsetWidth || 200;
   tip.style.left = (x + 14 + tw > bw - 4 ? Math.max(4, x - tw - 14) : x + 14) + 'px'; tip.style.top = (m.t * sx + 4) + 'px';
 };
 
 /* ---------- side: legend + summary ---------- */
-const legend = () => D.series.length < 2 ? '' : `<div class="legend" role="group" aria-label="Series, tap to highlight">${D.series.map(se => `<div class="row" style="gap:2px"><button class="grow" data-hi="${se.id}" aria-pressed="${S.hi === se.id}"><span class="sw" style="background:${se.c}"></span><span class="ell">${esc(se.n)}${se.sub ? ` <span class="muted s">${se.sub}</span>` : ''}</span><span class="num">${fmt(se.pts[se.pts.length - 1][S.metric])}</span><span></span></button>${se.drill ? `<button class="ghost" style="width:40px;height:40px" data-drill="${se.id}" aria-label="Open ${esc(se.n)}">${RIGHT}</button>` : ''}</div>`).join('')}</div>`;
+// Legend at the top of the chart card: name, current value, tap to highlight, arrow to open the next level.
+const legend = () => D.series.length < 2 ? '' : `<div class="lgt" role="group" aria-label="Series, tap to highlight">${D.series.map(se => `<span class="lgi ${S.hi && S.hi !== se.id ? 'off' : ''}"><button data-hi="${se.id}" aria-pressed="${S.hi === se.id}"><span class="row" style="gap:6px"><span class="sw" style="background:${se.c}"></span><span class="ell">${esc(se.n)}</span></span><span class="num">${fmt(se.pts[se.pts.length - 1][S.metric])}${se.sub ? ` <span class="muted s">${se.sub}</span>` : ''}</span></button>${se.drill ? `<button class="go" data-drill="${se.id}" aria-label="Open ${esc(se.n)}">${RIGHT}</button>` : ''}</span>`).join('')}</div>`;
+// Headline above the chart: the focused (or leading) series, its latest value and change since the first point.
+const kpiHead = () => {
+  const n = D.xs.length, seg = level() === 3, f = seg ? D.series[0] : D.series.find(x => x.id === S.hi) || D.series.slice().sort((a, b) => b.pts[n - 1][S.metric] - a.pts[n - 1][S.metric])[0];
+  const metric = seg && S.gl ? 'viewers' : S.metric, v = f.pts[n - 1][metric], d = v - f.pts[0][metric], up = d >= 0;
+  return `<div class="kh"><div class="row" style="gap:8px"><span class="ic" style="background:${f.c}"></span><span class="strong">${esc(f.n)}</span><span class="muted s">${seg ? 'end of program' : S.hi ? 'highlighted' : 'leader'} · ${esc(D.xs[n - 1])}</span></div>
+  <div class="row" style="gap:10px;align-items:baseline"><span class="big num">${fmt(v, metric)}</span><span class="chipd ${up ? 'up' : 'dn'}">${up ? '▲' : '▼'} ${up ? 'up' : 'down'} ${fmt(Math.abs(d), metric)}</span><span class="s muted">since ${esc(D.xs[0])}</span></div></div>`;
+};
 const audienceText = () => { const c = sel('city'), parts = [c.size === CITIES.length ? 'all 5 cities' : CITIES.filter(x => c.has(x[0])).map(x => x[1]).join(', ')]; Object.entries(DIMS).forEach(([k, d]) => { const s = sel(k); if (s.size < d.v.length) parts.push(d.v.filter(v => s.has(v[0])).map(v => v[1]).join(', ')); }); return parts.join('; '); };
 const insights = () => {
   const n = D.xs.length, M = METRICS[S.metric].n, last = se => se.pts[n - 1][S.metric], out = [];
@@ -170,14 +183,14 @@ const render = () => {
   const metrics = Object.entries(METRICS).map(([k, x]) => `<button aria-pressed="${S.metric === k && !(lv === 3 && S.gl)}" data-metric="${k}">${x.n}</button>`).join('') + (lv === 3 ? `<button aria-pressed="${S.gl}" data-act="gl">Gain and loss</button>` : '');
   const title = lv === 3 ? D?.prog.n || PROGRAMS[S.path[1]].find((_, i) => S.path[1] + i === S.path[2])?.[0] : ['TV audience by station', `${STATION(S.path[0])?.n} by category`, `${CAT(S.path[1])?.n} programs on ${STATION(S.path[0])?.n}`][lv];
   const body = empty ? `<div class="card empty"><p class="strong">No audience selected for ${esc(empty[1])}.</p><p class="muted">Pick at least one value to see the numbers.</p><button class="btn sm" data-all="${empty[0]}">Select all</button></div>`
-    : `<div class="chart" id="chart">${ready ? '' : '<div class="skel" role="status" aria-label="Loading chart"></div>'}</div>
+    : `<div class="chart">${kpiHead()}${legend()}<div id="chart" style="position:relative">${ready ? '' : '<div class="skel" role="status" aria-label="Loading chart"></div>'}</div></div>
       ${lv === 3 ? `<div class="key"><span><span class="bx"></span>CB = commercial break</span><span>Dashed line = segment start</span>${S.gl ? `<span>${sw('var(--gain)')}Tuned in</span><span>${sw('var(--loss)')}Left</span>` : ''}<label class="chk" style="padding:0"><input type="checkbox" data-act="compet" ${S.compet ? 'checked' : ''}>Show competitors in this slot</label></div>` : ''}
       <p class="s muted">Hover the chart, or focus it and use the arrow keys, to read values.${lv < 3 ? ' Tap a name to highlight it; the arrow opens the next level.' : ''}</p>`;
   $('#view').innerHTML = `<div class="title"><div><h1 style="font-size:26px">${esc(title)}</h1><p class="muted s">${lv === 3 ? esc(STATION(S.path[0]).n) + (D ? ` · ${String(D.prog.h).padStart(2, '0')}:00–${String(D.prog.h + 1).padStart(2, '0')}:00` : '') + ' · ' : ''}${esc(audienceText())}</p></div>
     <div class="row wrap"><button class="btn q sm mob" data-act="drawer">Filters${nChanged() ? ` (${nChanged()})` : ''}</button><button class="btn q sm dsk" data-act="sum" aria-pressed="${S.sum}">${S.sum ? 'Hide summary' : 'Show summary'}</button></div></div>
     <div class="ctl"><div class="sg" role="group" aria-label="Time scale">${grains}</div><div class="sg" role="group" aria-label="Measure">${metrics}</div>${crumbs()}</div>
     <div class="lay ${S.sum ? '' : 'nosum'}">${filterPanel()}<section class="col" style="gap:10px;min-width:0">${body}</section>
-    ${D ? `<div class="side">${S.sum || innerWidth <= 800 ? `<section class="card"><h2 style="font-size:16px">Summary</h2>${insights()}</section>` : ''}${legend() ? `<section class="card" style="padding:12px">${legend()}</section>` : ''}</div>` : ''}</div>
+    ${D ? `<div class="side">${S.sum || innerWidth <= 800 ? `<section class="card"><h2 style="font-size:16px">Summary</h2>${insights()}</section>` : ''}</div>` : ''}</div>
     <p class="demo">Demo data. Fictional stations, programs, audience sizes and numbers.</p>`;
   if (D) { if (ready) chart(); else requestAnimationFrame(() => { ready = true; chart(); }); }
   save();

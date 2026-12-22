@@ -29,7 +29,7 @@ await click($('[data-grain="weeks"]'));
 await click($('[data-metric="viewers"]')); ok(/Viewers \(thousands\)/.test($('#svg').textContent) && ticks().some(t => / k$|M$/.test(t)), 'viewers metric');
 await click($('[data-metric="tvr"]'));
 // problem 6: highlight one, grey the rest
-await click($('.legend [data-hi="gar"]')); ok($$('path.ln.dim').length === 7 && $('path.ln.hi'), 'highlight one, grey the rest');
+await click($('.lgt [data-hi="gar"]')); ok($$('path.ln.dim').length === 7 && $('path.ln.hi'), 'highlight one, grey the rest');
 // problem 4: summary generated and beside the chart
 ok(/leads at Week 52/.test($('.ins').textContent) && /ranks/.test($('.ins').textContent), 'generated summary');
 await click($('[data-act="sum"]')); ok($('.lay.nosum') && !$('.ins'), 'summary hides, chart takes the room');

@@ -1,3 +1,19 @@
+/* mebius-inspired chart card: headline + delta chip, top legend, inverted tooltip pill */
+.kh{display:flex;flex-direction:column;gap:4px;padding:4px 6px 10px}
+.kh .ic{width:22px;height:22px;border-radius:7px;opacity:.9}
+.kh .big{font:500 32px/1.1 'Tomorrow';color:var(--strong)}
+.chipd{font:600 12px 'Tomorrow';padding:2px 8px;border-radius:20px}
+.chipd.up{background:var(--usoft);color:var(--up)}.chipd.dn{background:var(--wsoft);color:var(--warn)}
+.lgt{display:flex;flex-wrap:wrap;gap:4px 6px;padding:0 4px 10px}
+.lgi{display:inline-flex;align-items:center;border-radius:10px}
+.lgi.off{opacity:.5}
+.lgi button[data-hi]{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:1px;padding:6px 8px;border-radius:10px;font-size:13px;min-height:44px;justify-content:center}
+.lgi button[data-hi]:hover{background:var(--nsoft)}.lgi button[aria-pressed=true]{background:var(--asoft)}
+.lgi button:focus-visible{outline:2px solid var(--accent)}
+.lgi .num{font-size:14px;color:var(--strong)}
+.lgi .sw{width:10px;height:10px;border-radius:3px;flex:none}
+.lgi .go{all:unset;cursor:pointer;display:grid;place-items:center;width:24px;margin-left:-4px;height:44px;border-radius:8px;color:var(--muted)}
+.lgi .go:hover{color:var(--accent);background:var(--nsoft)}
 /* convex: series colours tuned per theme so every line keeps 3:1 contrast on its background */
 :root{--s1:#53a6a2;--s2:#6fa8f0;--s3:#e0a24a;--s4:#c88be6;--s5:#5cc46f;--s6:#e8789f;--s7:#d9c22a;--s8:#b5aca4;--gain:#53a6a2;--loss:#e0a24a;--band:rgba(255,255,255,.07)}
 .light{--s1:#2b7b77;--s2:#1f65b8;--s3:#9a5d06;--s4:#8441a5;--s5:#1e722b;--s6:#b03a6b;--s7:#7d6300;--s8:#6b625a;--gain:#2b7b77;--loss:#9a5d06;--band:rgba(0,0,0,.06)}
@@ -23,19 +39,19 @@
 .chart svg:focus-visible{outline:2px solid var(--accent);border-radius:8px}
 .ax{font:500 11px 'Tomorrow';fill:var(--muted)}
 .axt{font:700 11px 'Libre Franklin';fill:var(--muted)}
-.grid{stroke:var(--line2);stroke-width:1}
-.ln{fill:none;stroke-width:2.25;stroke-linejoin:round;stroke-linecap:round}
-.ln.dim{stroke:var(--track)!important;stroke-width:1.5}
-.ln.hi{stroke-width:3.5}
+.grid{stroke:var(--line2);stroke-width:1;opacity:.55}
+.ln{fill:none;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+.ln.dim{stroke:var(--line2)!important;stroke-width:1.25}
+.ln.hi{stroke-width:2.5}
 .lab{font:700 11px 'Libre Franklin';cursor:pointer}
 .lab.dim{fill:var(--muted)!important;opacity:.7}
 .cb rect{fill:var(--band)}.cb text{font:700 10px 'Libre Franklin';fill:var(--muted)}
 .seg text{font:700 10px 'Libre Franklin';fill:var(--text)}
 .xh{stroke:var(--muted);stroke-dasharray:3 3}
-.tip{position:absolute;z-index:5;pointer-events:none;background:var(--raised);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);min-width:170px;max-width:260px}
+.tip{position:absolute;z-index:5;pointer-events:none;background:var(--strong);color:var(--canvas);border-radius:12px;padding:8px 10px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);min-width:170px;max-width:260px}
 .tip .r{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:6px;align-items:center}
 .tip .r i{width:10px;height:3px;border-radius:2px}
-.tip .num{color:var(--strong)}
+.tip .num{color:var(--canvas);font-weight:600}.tip .muted{color:inherit;opacity:.7}
 .legend{display:flex;flex-direction:column;gap:2px}
 .legend button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:14px minmax(0,1fr) auto 22px;gap:8px;align-items:center;min-height:38px;padding:4px 8px;border-radius:8px}
 .legend button:hover{background:var(--nsoft)}.legend button:focus-visible{outline:2px solid var(--accent)}
