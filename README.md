@@ -19,3 +19,7 @@ Clickable demo of a TV audience explorer, rebuilt from the "Convex - Time Series
 8. No hidden leftover frames: only the screens that are used.
 
 claude.ai artifact: https://claude.ai/artifact/KxWsAexDmNamMMtt1oNZMA (slug 9984cee3-11e2-44e5-abda-490a3348a179). Republish index.html there after every push.
+
+## Spacing
+
+Comfort or Compact, in the account menu. Compact is the default with a mouse on a wide window; touch screens start on Comfort and phones always use it.

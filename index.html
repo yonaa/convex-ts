@@ -260,6 +260,22 @@ dialog form{display:flex;flex-direction:column;gap:14px}
 .rtrack input::-moz-range-thumb{pointer-events:auto;width:12px;height:30px;border-radius:5px;background:var(--accent);border:2px solid var(--canvas);cursor:ew-resize}
 .rtrack input::-moz-range-track{background:none}
 .rtrack input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--strong);outline-offset:1px}
+/* Compact spacing: mouse and wide screens only (see compactOn). No text under 12px, no button under 32px. */
+.compact{font-size:14px;line-height:1.4}
+.compact #top{padding:6px 20px}.compact #view{padding:12px 20px 30px;gap:12px}
+.compact .title h1{font-size:22px!important}
+.compact .dd{min-height:36px}.compact .btn.sm,.compact .sg button,.compact .crumbs a,.compact .crumbs span{min-height:32px}
+.compact .lay{grid-template-columns:210px minmax(0,1fr) 270px;gap:15px}.compact .lay.nosum{grid-template-columns:210px minmax(0,1fr)}
+.compact .filters,.compact .side{top:64px}.compact .filters{max-height:calc(100vh - 76px)}
+.compact .filters summary{min-height:36px}.compact .filters .chk{padding:2px 0}.compact .filters .chk input{width:18px;height:18px;margin:1px 0 0}.compact .filters .link{min-height:24px}
+.compact .card{padding:15px;gap:10px}.compact .ins{gap:8px}
+.compact .chart{padding:10px 12px 6px}.compact .kh{gap:2px;padding:0 4px 5px}.compact .kh .big{font-size:24px}
+.compact .lgt{gap:2px 4px;padding:0 0 5px}
+.compact .lgi button[data-hi]{flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;min-height:32px;padding:0 6px}
+.compact .lgi .go{height:32px}
+.compact .rng{padding:6px 4px 0;margin-top:4px;gap:4px}
+.compact .ax,.compact .axt,.compact .lab,.compact .cb text,.compact .seg text,.compact .filters summary .n,.compact .ins b.k{font-size:12px}
+@media(min-width:801px) and (max-width:1180px){.compact .lay{grid-template-columns:210px minmax(0,1fr)}}
 </style>
 <style>/* Libre Franklin (SIL OFL 1.1), Latin subset, embedded so exported HTML works offline */
 @font-face {
@@ -533,8 +549,11 @@ const crumbs = () => {
 };
 const shell = () => { $('#top').innerHTML = `<div class="logo"><b></b>Convex <small>TV audience</small></div><span class="sp"></span>
   <div class="sg dsk" role="group" aria-label="Visual style">${[['tb', 'Time Blocking'], ['mb', 'Mebius']].map(([k, l]) => `<button aria-pressed="${(S.style || 'tb') === k}" data-style="${k}">${l}</button>`).join('')}</div>
-  <div class="ddw"><button class="dd" data-pop="me" aria-haspopup="true" aria-expanded="${pop === 'me'}" aria-label="Account and theme"><span class="av" style="--c:#2b7b77">RP</span><span class="dsk">Rani</span> ${CHEV}</button>${pop === 'me' ? `<div class="pop" role="menu"><div style="padding:8px 12px"><div class="strong">${USER.n}</div><div class="s muted">${USER.role}</div></div><div class="over" style="padding:6px 12px">Theme</div>${[['', 'System'], ['dark', 'Dark'], ['light', 'Light']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${S.theme === k}" data-theme="${k}">${l}</button>`).join('')}<div class="over" style="padding:6px 12px">Style</div>${[['tb', 'Time Blocking'], ['mb', 'Mebius']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${(S.style || 'tb') === k}" data-style="${k}">${l}</button>`).join('')}<button role="menuitem" data-act="reset">Reset view</button></div>` : ''}</div>`; };
-const applyTheme = () => { const a = document.documentElement.dataset.theme, th = S.theme || a || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); document.body.classList.toggle('light', th === 'light'); document.body.classList.toggle('mb', S.style === 'mb'); };
+  <div class="ddw"><button class="dd" data-pop="me" aria-haspopup="true" aria-expanded="${pop === 'me'}" aria-label="Account and theme"><span class="av" style="--c:#2b7b77">RP</span><span class="dsk">Rani</span> ${CHEV}</button>${pop === 'me' ? `<div class="pop" role="menu"><div style="padding:8px 12px"><div class="strong">${USER.n}</div><div class="s muted">${USER.role}</div></div><div class="over" style="padding:6px 12px">Theme</div>${[['', 'System'], ['dark', 'Dark'], ['light', 'Light']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${S.theme === k}" data-theme="${k}">${l}</button>`).join('')}${matchMedia('(pointer: fine)').matches && innerWidth > 800 ? `<div class="over" style="padding:6px 12px">Spacing</div>${[['comfort', 'Comfort'], ['compact', 'Compact']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${wantCompact() === (k === 'compact')}" data-dens="${k}">${l}</button>`).join('')}` : ''}<div class="over" style="padding:6px 12px">Style</div>${[['tb', 'Time Blocking'], ['mb', 'Mebius']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${(S.style || 'tb') === k}" data-style="${k}">${l}</button>`).join('')}<button role="menuitem" data-act="reset">Reset view</button></div>` : ''}</div>`; };
+// Compact is the default with a mouse; a touch screen starts on Comfort until the user picks Compact
+const wantCompact = () => S.dens ? S.dens === 'compact' : !matchMedia('(any-pointer: coarse)').matches;
+const compactOn = () => wantCompact() && matchMedia('(pointer: fine)').matches && innerWidth > 800;
+const applyTheme = () => { const a = document.documentElement.dataset.theme, th = S.theme || a || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); document.body.classList.toggle('light', th === 'light'); document.body.classList.toggle('mb', S.style === 'mb'); document.body.classList.toggle('compact', compactOn()); };
 const sw = c => `<span style="display:inline-block;width:14px;height:10px;border-radius:2px;background:${c}"></span>`;
 const render = () => {
   applyTheme(); shell();
@@ -566,6 +585,7 @@ document.addEventListener('click', e => {
   if (b.tagName === 'A') e.preventDefault();
   if (d.pop) { pop = pop === d.pop ? null : d.pop; return safe(); }
   if (d.theme != null) { S.theme = d.theme; pop = null; return safe(); }
+  if (d.dens) { S.dens = d.dens; pop = null; return safe(); }
   if (d.style) { S.style = d.style; pop = null; return safe(); }
   if (d.grain) { if (!b.disabled) { S.grain = d.grain; hover = null; safe(); } return; }
   if (d.rng) { const n = GRAINS[D.g].count; setRange(D.g, n - +d.rng, n - 1); hover = null; return safe(); }
@@ -579,7 +599,7 @@ document.addEventListener('click', e => {
   if (d.act === 'drawer') { drawer = !drawer; return safe(); }
   if (d.act === 'sum') { S.sum = !S.sum; return safe(); }
   if (d.act === 'gl') { S.gl = !S.gl; return safe(); }
-  if (d.act === 'reset') { const th = S.theme, st = S.style; S = fresh(); S.theme = th; S.style = st; pop = null; drawer = false; return safe(); }
+  if (d.act === 'reset') { const { theme, style, dens } = S; S = { ...fresh(), theme, style, dens }; pop = null; drawer = false; return safe(); }
 });
 document.addEventListener('change', e => {
   const el = e.target;
@@ -596,7 +616,7 @@ document.addEventListener('keydown', e => {
   if (e.target.id === 'svg' && geo && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { e.preventDefault(); const i = hover ?? -1; showHover(e.key === 'Home' ? 0 : e.key === 'End' ? geo.n - 1 : Math.max(0, Math.min(geo.n - 1, i + (e.key === 'ArrowRight' ? 1 : -1)))); }
 });
 document.addEventListener('focusout', e => { if (e.target.id === 'svg') showHover(null); });
-let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (D) chart(); }, 120); });
+let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { applyTheme(); if (D) chart(); }, 120); });
 new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme); } catch (e) { }
 safe();

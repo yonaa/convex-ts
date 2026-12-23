@@ -104,4 +104,20 @@
 .rtrack input::-moz-range-thumb{pointer-events:auto;width:12px;height:30px;border-radius:5px;background:var(--accent);border:2px solid var(--canvas);cursor:ew-resize}
 .rtrack input::-moz-range-track{background:none}
 .rtrack input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--strong);outline-offset:1px}
+/* Compact spacing: mouse and wide screens only (see compactOn). No text under 12px, no button under 32px. */
+.compact{font-size:14px;line-height:1.4}
+.compact #top{padding:6px 20px}.compact #view{padding:12px 20px 30px;gap:12px}
+.compact .title h1{font-size:22px!important}
+.compact .dd{min-height:36px}.compact .btn.sm,.compact .sg button,.compact .crumbs a,.compact .crumbs span{min-height:32px}
+.compact .lay{grid-template-columns:210px minmax(0,1fr) 270px;gap:15px}.compact .lay.nosum{grid-template-columns:210px minmax(0,1fr)}
+.compact .filters,.compact .side{top:64px}.compact .filters{max-height:calc(100vh - 76px)}
+.compact .filters summary{min-height:36px}.compact .filters .chk{padding:2px 0}.compact .filters .chk input{width:18px;height:18px;margin:1px 0 0}.compact .filters .link{min-height:24px}
+.compact .card{padding:15px;gap:10px}.compact .ins{gap:8px}
+.compact .chart{padding:10px 12px 6px}.compact .kh{gap:2px;padding:0 4px 5px}.compact .kh .big{font-size:24px}
+.compact .lgt{gap:2px 4px;padding:0 0 5px}
+.compact .lgi button[data-hi]{flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;min-height:32px;padding:0 6px}
+.compact .lgi .go{height:32px}
+.compact .rng{padding:6px 4px 0;margin-top:4px;gap:4px}
+.compact .ax,.compact .axt,.compact .lab,.compact .cb text,.compact .seg text,.compact .filters summary .n,.compact .ins b.k{font-size:12px}
+@media(min-width:801px) and (max-width:1180px){.compact .lay{grid-template-columns:210px minmax(0,1fr)}}
 </style>

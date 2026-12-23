@@ -64,6 +64,13 @@ await click($('[data-act="clearf"]')); ok(!/Clear all/.test($('.filters').textCo
 await click($('[data-pop="me"]')); await click($('[data-theme="light"]')); ok(d.body.classList.contains('light'), 'light theme');
 await click($('#top [data-style="mb"]')); ok(d.body.classList.contains('mb') && JSON.parse(w.localStorage.getItem('convex-ts-v1')).style === 'mb', 'Mebius style switch');
 await click($('#top [data-style="tb"]')); ok(!d.body.classList.contains('mb'), 'back to Time Blocking style');
+{ // spacing: compact with a mouse, comfort on touch and phones, choice kept through reset
+  const cp = () => d.body.classList.contains('compact'), mm = f => { w.matchMedia = q => ({ matches: f(q), addEventListener() { } }); }, at = async x => { w.innerWidth = x; w.dispatchEvent(new w.Event('resize')); await sleep(200); };
+  ok(!cp(), 'comfort without a mouse'); mm(q => /fine/.test(q)); await at(1440); ok(cp(), 'compact by default with a mouse');
+  await at(390); ok(!cp(), 'phone stays comfort'); await at(1440); mm(q => !/light/.test(q)); await at(1440); ok(!cp(), 'touch laptop starts on comfort');
+  await click($('[data-pop="me"]')); await click($('[data-dens="compact"]')); ok(cp() && $('#svg'), 'compact can be chosen');
+  await click($('[data-pop="me"]')); await click($('[data-dens="comfort"]')); await click($('[data-pop="me"]')); await click($('.pop [data-act="reset"]')); ok(!cp() && JSON.parse(w.localStorage.getItem('convex-ts-v1')).dens === 'comfort', 'comfort kept after reset');
+}
 ok(!errs.length, 'no runtime errors ' + errs.join('|'));
 console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.log('CRASH', e.message); process.exit(1); });

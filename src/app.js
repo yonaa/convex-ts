@@ -187,8 +187,11 @@ const crumbs = () => {
 };
 const shell = () => { $('#top').innerHTML = `<div class="logo"><b></b>Convex <small>TV audience</small></div><span class="sp"></span>
   <div class="sg dsk" role="group" aria-label="Visual style">${[['tb', 'Time Blocking'], ['mb', 'Mebius']].map(([k, l]) => `<button aria-pressed="${(S.style || 'tb') === k}" data-style="${k}">${l}</button>`).join('')}</div>
-  <div class="ddw"><button class="dd" data-pop="me" aria-haspopup="true" aria-expanded="${pop === 'me'}" aria-label="Account and theme"><span class="av" style="--c:#2b7b77">RP</span><span class="dsk">Rani</span> ${CHEV}</button>${pop === 'me' ? `<div class="pop" role="menu"><div style="padding:8px 12px"><div class="strong">${USER.n}</div><div class="s muted">${USER.role}</div></div><div class="over" style="padding:6px 12px">Theme</div>${[['', 'System'], ['dark', 'Dark'], ['light', 'Light']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${S.theme === k}" data-theme="${k}">${l}</button>`).join('')}<div class="over" style="padding:6px 12px">Style</div>${[['tb', 'Time Blocking'], ['mb', 'Mebius']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${(S.style || 'tb') === k}" data-style="${k}">${l}</button>`).join('')}<button role="menuitem" data-act="reset">Reset view</button></div>` : ''}</div>`; };
-const applyTheme = () => { const a = document.documentElement.dataset.theme, th = S.theme || a || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); document.body.classList.toggle('light', th === 'light'); document.body.classList.toggle('mb', S.style === 'mb'); };
+  <div class="ddw"><button class="dd" data-pop="me" aria-haspopup="true" aria-expanded="${pop === 'me'}" aria-label="Account and theme"><span class="av" style="--c:#2b7b77">RP</span><span class="dsk">Rani</span> ${CHEV}</button>${pop === 'me' ? `<div class="pop" role="menu"><div style="padding:8px 12px"><div class="strong">${USER.n}</div><div class="s muted">${USER.role}</div></div><div class="over" style="padding:6px 12px">Theme</div>${[['', 'System'], ['dark', 'Dark'], ['light', 'Light']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${S.theme === k}" data-theme="${k}">${l}</button>`).join('')}${matchMedia('(pointer: fine)').matches && innerWidth > 800 ? `<div class="over" style="padding:6px 12px">Spacing</div>${[['comfort', 'Comfort'], ['compact', 'Compact']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${wantCompact() === (k === 'compact')}" data-dens="${k}">${l}</button>`).join('')}` : ''}<div class="over" style="padding:6px 12px">Style</div>${[['tb', 'Time Blocking'], ['mb', 'Mebius']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${(S.style || 'tb') === k}" data-style="${k}">${l}</button>`).join('')}<button role="menuitem" data-act="reset">Reset view</button></div>` : ''}</div>`; };
+// Compact is the default with a mouse; a touch screen starts on Comfort until the user picks Compact
+const wantCompact = () => S.dens ? S.dens === 'compact' : !matchMedia('(any-pointer: coarse)').matches;
+const compactOn = () => wantCompact() && matchMedia('(pointer: fine)').matches && innerWidth > 800;
+const applyTheme = () => { const a = document.documentElement.dataset.theme, th = S.theme || a || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); document.body.classList.toggle('light', th === 'light'); document.body.classList.toggle('mb', S.style === 'mb'); document.body.classList.toggle('compact', compactOn()); };
 const sw = c => `<span style="display:inline-block;width:14px;height:10px;border-radius:2px;background:${c}"></span>`;
 const render = () => {
   applyTheme(); shell();
@@ -220,6 +223,7 @@ document.addEventListener('click', e => {
   if (b.tagName === 'A') e.preventDefault();
   if (d.pop) { pop = pop === d.pop ? null : d.pop; return safe(); }
   if (d.theme != null) { S.theme = d.theme; pop = null; return safe(); }
+  if (d.dens) { S.dens = d.dens; pop = null; return safe(); }
   if (d.style) { S.style = d.style; pop = null; return safe(); }
   if (d.grain) { if (!b.disabled) { S.grain = d.grain; hover = null; safe(); } return; }
   if (d.rng) { const n = GRAINS[D.g].count; setRange(D.g, n - +d.rng, n - 1); hover = null; return safe(); }
@@ -233,7 +237,7 @@ document.addEventListener('click', e => {
   if (d.act === 'drawer') { drawer = !drawer; return safe(); }
   if (d.act === 'sum') { S.sum = !S.sum; return safe(); }
   if (d.act === 'gl') { S.gl = !S.gl; return safe(); }
-  if (d.act === 'reset') { const th = S.theme, st = S.style; S = fresh(); S.theme = th; S.style = st; pop = null; drawer = false; return safe(); }
+  if (d.act === 'reset') { const { theme, style, dens } = S; S = { ...fresh(), theme, style, dens }; pop = null; drawer = false; return safe(); }
 });
 document.addEventListener('change', e => {
   const el = e.target;
@@ -250,7 +254,7 @@ document.addEventListener('keydown', e => {
   if (e.target.id === 'svg' && geo && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { e.preventDefault(); const i = hover ?? -1; showHover(e.key === 'Home' ? 0 : e.key === 'End' ? geo.n - 1 : Math.max(0, Math.min(geo.n - 1, i + (e.key === 'ArrowRight' ? 1 : -1)))); }
 });
 document.addEventListener('focusout', e => { if (e.target.id === 'svg') showHover(null); });
-let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (D) chart(); }, 120); });
+let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { applyTheme(); if (D) chart(); }, 120); });
 new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme); } catch (e) { }
 safe();
