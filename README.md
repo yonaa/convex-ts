@@ -13,11 +13,12 @@ Clickable demo of a TV audience explorer, rebuilt from the "Convex - Time Series
 1. Real y-axis scale and unit for TVR, share and viewers (no "xxxx").
 2. Time axes always run forward; minute view follows the program air time.
 3. Fictional stations and programs; initials avatar instead of a photo.
-4. Summary is generated from the chart and sits beside it, not over it; it can be hidden.
-5. End labels are spaced so they never overlap; legend list beside the chart.
+4. Summary is generated from the chart, starts with the leading figure, and slides over the right side of the chart; closed by default, Escape closes it.
+5. Name tags at the line ends are spaced so they never overlap; a tag highlights its line, its arrow opens the next level.
 6. One highlighted line, the rest grey; single-colour program line; gain and loss as two neutral hues with a key.
 7. Hover and keyboard tooltip, empty state for an empty filter, loading skeleton, CB legend, filter counts with clear-all, phone layout with a filter drawer.
-8. No hidden leftover frames: only the screens that are used.
+8. Station, Category and Program lists take one tick each: it highlights a line, or switches what is open.
+9. No hidden leftover frames: only the screens that are used.
 
 claude.ai artifact: https://claude.ai/artifact/KxWsAexDmNamMMtt1oNZMA (slug 9984cee3-11e2-44e5-abda-490a3348a179). Republish demo/index.html there after every push.
 

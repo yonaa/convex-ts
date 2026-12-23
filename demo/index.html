@@ -154,85 +154,114 @@ dialog form{display:flex;flex-direction:column;gap:14px}
 .search{min-height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);font-size:16px;width:260px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:600px){table{font-size:13px}.stk thead{display:none}.stk tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line2)}.stk td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stk td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted);font-size:12px}.stk td:empty{display:none}}
-/* mebius-inspired chart card: headline + delta chip, top legend, inverted tooltip pill */
-.kh{display:flex;flex-direction:column;gap:4px;padding:4px 6px 10px}
-.kh .ic{width:22px;height:22px;border-radius:7px;opacity:.9}
-.kh .big{font:500 32px/1.1 'Libre Franklin',sans-serif;color:var(--strong)}
-.chipd{font:600 12px 'Libre Franklin',sans-serif;padding:2px 8px;border-radius:20px}
-.chipd.up{background:var(--usoft);color:var(--up)}.chipd.dn{background:var(--wsoft);color:var(--warn)}
-.lgt{display:flex;flex-wrap:wrap;gap:4px 6px;padding:0 4px 10px}
-.lgi{display:inline-flex;align-items:center;border-radius:10px}
-.lgi.off{opacity:.5}
-.lgi button[data-hi]{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:1px;padding:6px 8px;border-radius:10px;font-size:13px;min-height:44px;justify-content:center}
-.lgi button[data-hi]:hover{background:var(--nsoft)}.lgi button[aria-pressed=true]{background:var(--asoft)}
-.lgi button:focus-visible{outline:2px solid var(--accent)}
-.lgi .num{font-size:14px;color:var(--strong)}
-.lgi .sw{width:10px;height:10px;border-radius:3px;flex:none}
-.lgi .go{all:unset;cursor:pointer;display:grid;place-items:center;width:24px;margin-left:-4px;height:44px;border-radius:8px;color:var(--muted)}
-.lgi .go:hover{color:var(--accent);background:var(--nsoft)}
+/* Convex layout: slim top bar, one centred row of pill groups, filters left, the chart fills the rest */
 /* convex: series colours tuned per theme so every line keeps 3:1 contrast on its background */
 :root{--s1:#53a6a2;--s2:#6fa8f0;--s3:#e0a24a;--s4:#c88be6;--s5:#5cc46f;--s6:#e8789f;--s7:#d9c22a;--s8:#b5aca4;--gain:#53a6a2;--loss:#e0a24a;--band:rgba(255,255,255,.07)}
 .light{--s1:#2b7b77;--s2:#1f65b8;--s3:#9a5d06;--s4:#8441a5;--s5:#1e722b;--s6:#b03a6b;--s7:#7d6300;--s8:#6b625a;--gain:#2b7b77;--loss:#9a5d06;--band:rgba(0,0,0,.06)}
-#view{max-width:1480px}
-.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.crumbs{display:flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line2);border-radius:10px;overflow-x:auto;max-width:100%}
-.crumbs a,.crumbs span{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border-radius:7px;font-weight:700;color:var(--muted);text-decoration:none;white-space:nowrap}
-.crumbs a:hover{background:var(--nsoft);color:var(--text)}.crumbs [aria-current]{background:var(--asoft);color:var(--accent)}
-.crumbs i{color:var(--muted);font-style:normal;padding:0 2px}
-.sg button:disabled{opacity:.4;cursor:not-allowed}
-.lay{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:20px;align-items:start}
-.lay.nosum{grid-template-columns:230px minmax(0,1fr)}
-.filters{position:sticky;top:80px;display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - 100px);overflow:auto}
-.filters details{border-bottom:1px solid var(--line)}
-.filters summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;cursor:pointer;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--strong);list-style:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#top{height:56px;padding:0 25px;flex-wrap:nowrap}
+#view{max-width:none;padding:12px 25px 10px;gap:12px;height:max(calc(100dvh - 56px),560px);position:relative}
+.bar3{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(max-content,1fr);gap:10px;align-items:center}
+.pills{grid-column:2;display:flex;gap:24px;overflow-x:auto;padding:3px;scrollbar-width:none}
+.pills .sg{flex:none}.sumt{grid-column:3;justify-self:end}
+.sg button:disabled,.sg [aria-disabled=true]{opacity:.55;cursor:not-allowed}
+.sg button:not(:disabled):not([aria-disabled=true]):hover{color:var(--text)}.sg button[aria-pressed=true]:hover{color:var(--accent)!important}
+.crumbs{align-items:center}.crumbs i{color:var(--muted);font-style:normal}
+.lay{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;position:relative}
+.lay.wp{grid-template-columns:200px minmax(0,1fr) 190px}
+.demo{flex:none;text-align:center}
+/* filters: plain list on the page background */
+.filters{display:flex;flex-direction:column;gap:22px;overflow-y:auto;padding:4px 6px 4px 3px;scrollbar-width:thin}
+.filters>*{flex:none}.filters .link{min-height:24px;min-width:32px;display:inline-flex;align-items:center;font-size:13px}
+.filters summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;cursor:pointer;font-weight:700;font-size:14px;color:var(--text);list-style:none;border-radius:6px}
+.filters summary>:first-child{flex:none}
+.filters summary:hover{color:var(--accent)}
 .filters summary::-webkit-details-marker{display:none}
-.filters summary .n{font:600 11px 'Libre Franklin',sans-serif;padding:1px 7px;border-radius:20px;background:var(--asoft);color:var(--accent);text-transform:none}
-.filters summary svg{transition:transform .15s}.filters details[open] summary svg{transform:rotate(180deg)}
-.filters .chk{padding:4px 0;font-size:14px}
+.filters summary .n,.filters summary .v{font-size:12px;font-weight:600;color:var(--accent)}
+.filters summary .n{padding:1px 7px;border-radius:20px;background:var(--asoft)}
+.filters summary .v{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.filters [open]>summary .v{display:none}
+.filters summary svg{flex:none;color:var(--muted);transition:transform .15s}.filters details[open] summary svg{transform:rotate(180deg)}
+.filters .chk{justify-content:space-between;align-items:center;min-height:30px;padding:0;font-size:14px;color:var(--muted)}.filters .chk:has(:checked){color:var(--text)}
+.filters .chk input{width:18px;height:18px;margin:0}
 .filters .opts{padding:0 0 8px}
-.chart{background:var(--surface);border-radius:15px;padding:14px 14px 8px;position:relative;min-width:0}
-.chart svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
-.chart svg:focus-visible{outline:2px solid var(--accent);border-radius:8px}
-.ax{font:500 11px 'Libre Franklin',sans-serif;fill:var(--muted)}
-.axt{font:700 11px 'Libre Franklin';fill:var(--muted)}
-.grid{stroke:var(--line2);stroke-width:1;opacity:.55}
-.ln{fill:none;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
-.ln.dim{stroke:var(--line2)!important;stroke-width:1.25}
-.ln.hi{stroke-width:2.5}
-.lab{font:700 11px 'Libre Franklin';cursor:pointer}
-.lab.dim{fill:var(--muted)!important;opacity:.7}
-.cb rect{fill:var(--band)}.cb text{font:700 10px 'Libre Franklin';fill:var(--muted)}
-.seg text{font:700 10px 'Libre Franklin';fill:var(--text)}
+/* chart */
+.stage{display:flex;flex-direction:column;gap:6px;min-height:0}
+#chart{flex:1;min-height:300px;position:relative}
+#chart svg#svg{position:absolute;inset:0;display:block;overflow:visible;touch-action:pan-y}
+#svg:focus-visible{outline:2px solid var(--accent);border-radius:8px}
+.ax{font:500 12px 'Libre Franklin',sans-serif;fill:var(--muted)}
+.axt{font:600 12px 'Libre Franklin',sans-serif;fill:var(--muted)}
+.grid{stroke:var(--line2);stroke-width:1;opacity:.6}
+.ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ln.dim,.ld.dim{stroke:#5e5e5e!important}.ln.dim{stroke-width:1.5}.light .ln.dim,.light .ld.dim{stroke:#949498!important}
+.ln.hi{stroke-width:3}.ln.thin{stroke-width:1.25}
+.ld{fill:none;stroke-width:1;opacity:.7}
+.tag{position:absolute;display:flex;height:24px;border-radius:6px;background:color-mix(in srgb,var(--c) 30%,var(--canvas));color:var(--strong);font-size:12px;font-weight:700;white-space:nowrap}
+.tag>*{all:unset;box-sizing:border-box;display:flex;align-items:center;height:24px;padding:0 8px;border-radius:6px}
+.tag button,.progs button{cursor:pointer}.tag .go{width:24px;padding:0;justify-content:center}
+.tag button:hover{background:color-mix(in srgb,var(--c) 30%,transparent)}
+.tag button:focus-visible,.progs button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tag.on{box-shadow:0 0 0 1.5px var(--c);z-index:1}.tag.dim{background:var(--surface);color:var(--muted)}
+.cb rect{fill:var(--band)}.cb .chip-cb{fill:var(--raised);stroke:var(--line2)}.cb text{font:700 12px 'Libre Franklin',sans-serif;fill:var(--text)}
+.seg{position:absolute;pointer-events:none;display:flex;flex-direction:column;justify-content:center;padding:0 8px;border-radius:6px;background:var(--raised);border:1px solid var(--line2);font-size:12px;line-height:1.35;white-space:nowrap;color:var(--strong)}
 .xh{stroke:var(--muted);stroke-dasharray:3 3}
 .tip{position:absolute;z-index:5;pointer-events:none;background:var(--strong);color:var(--canvas);border-radius:12px;padding:8px 10px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);min-width:170px;max-width:260px}
 .tip .r{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:6px;align-items:center}
 .tip .r i{width:10px;height:3px;border-radius:2px}
-.tip .num{color:var(--canvas);font-weight:600}.tip .muted{color:inherit;opacity:.7}
-.legend{display:flex;flex-direction:column;gap:2px}
-.legend button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:14px minmax(0,1fr) auto 22px;gap:8px;align-items:center;min-height:38px;padding:4px 8px;border-radius:8px}
-.legend button:hover{background:var(--nsoft)}.legend button:focus-visible{outline:2px solid var(--accent)}
-.legend button[aria-pressed=true]{background:var(--asoft)}
-.legend .sw{width:14px;height:4px;border-radius:2px}
-.legend .num{font-size:13px;color:var(--strong)}
-.side{display:flex;flex-direction:column;gap:15px;position:sticky;top:80px}
+.tip .num{color:var(--canvas);font-weight:600}.tip .muted{color:inherit;opacity:.7}.tip .strong{color:inherit}
+/* program list */
+.progs{display:flex;flex-direction:column;gap:4px;padding-top:4px}
+.progs>div{display:flex;align-items:center;border-radius:8px;color:var(--muted)}
+.progs>.on{background:var(--asoft);color:var(--accent);font-weight:700}
+.progs button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-height:36px;display:flex;align-items:center;padding:0 10px;border-radius:8px;font-size:14px}
+.progs button:hover{color:var(--strong)}.progs .go{flex:none;width:32px;padding:0;justify-content:center}
+/* summary panel: slides over the right side of the chart */
+#sum{position:absolute;right:0;top:0;bottom:0;width:min(440px,100%);z-index:15;overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding:12px 20px 20px;background:var(--surface);border:1px solid var(--line2);border-radius:15px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+#sum h2{font-size:16px}#sum .ghost{width:36px;height:36px;margin-right:-8px}
+#sum.slide{animation:sl .2s ease-out}@keyframes sl{from{transform:translateX(40px);opacity:0}}
+.kh{display:flex;flex-direction:column;gap:6px}.kh .ic{width:18px;height:18px;border-radius:5px}
+.kh .big{font:500 32px/1.1 'Libre Franklin',sans-serif;color:var(--strong)}
+.chipd{font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px}
+.chipd.up{background:var(--usoft);color:var(--up)}.chipd.dn{background:var(--wsoft);color:var(--warn)}
 .ins{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
 .ins li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:14px}
-.ins b.k{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--asoft);color:var(--accent);font:600 11px 'Libre Franklin',sans-serif}
+.ins b.k{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--asoft);color:var(--accent);font:600 12px 'Libre Franklin',sans-serif}
 .key{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
 .key span{display:inline-flex;align-items:center;gap:6px}
 .key .bx{width:14px;height:12px;border-radius:3px;background:var(--band);border:1px solid var(--line2)}
-.skel{height:360px;border-radius:12px;background:linear-gradient(90deg,var(--raised),var(--track),var(--raised));background-size:200% 100%;animation:sk 1.2s linear infinite}
+.skel{height:100%;border-radius:12px;background:linear-gradient(90deg,var(--raised),var(--track),var(--raised));background-size:200% 100%;animation:sk 1.2s linear infinite}
 @keyframes sk{to{background-position:-200% 0}}
-.mob{display:none}
-@media(max-width:1180px){.lay{grid-template-columns:230px minmax(0,1fr)}.lay>.side{grid-column:2;position:static}}
+.key{min-height:28px}.key .chk{padding:0;align-items:center;min-height:24px}.key .chk input{margin:0;width:18px;height:18px}
+/* range strip, lined up with the plot */
+.rng{flex:none;display:flex;align-items:center;gap:14px;padding-left:58px;font-size:12px}
+.rng .btn{min-height:26px;padding:0 9px;font-size:12px;border-radius:7px}.rng .btn[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.rtrack{flex:1;position:relative;height:26px;color:var(--muted)}
+.rtrack svg{position:absolute;inset:3px 0;width:100%;height:20px}
+.rsel{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 14%,transparent);border-left:2px solid var(--accent);border-right:2px solid var(--accent);border-radius:4px;pointer-events:none}
+.rtrack input{position:absolute;inset:0;width:100%;height:26px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.rtrack input::-webkit-slider-runnable-track{background:none;height:26px}
+.rtrack input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:12px;height:26px;border-radius:5px;background:var(--accent);border:2px solid var(--canvas);cursor:ew-resize}
+.rtrack input::-moz-range-thumb{pointer-events:auto;width:12px;height:22px;border-radius:5px;background:var(--accent);border:2px solid var(--canvas);cursor:ew-resize}
+.rtrack input::-moz-range-track{background:none}
+.rtrack input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--strong);outline-offset:1px}
+.mob{display:none!important}
+@media(max-width:1240px){.bar3{grid-template-columns:minmax(0,1fr) auto}.pills{grid-column:1;gap:12px}.sumt{grid-column:2}}
+@media(min-width:801px) and (max-width:1100px){.lay{grid-template-columns:170px minmax(0,1fr);gap:16px}.lay.wp{grid-template-columns:170px minmax(0,1fr) 160px}.rng>.muted{display:none}}
 @media(max-width:800px){
-  .lay,.lay.nosum{grid-template-columns:minmax(0,1fr)}.lay>.side{grid-column:auto}
-  .mob{display:revert}.dsk{display:none!important}
-  .filters{position:fixed;inset:0 0 0 auto;width:min(320px,88vw);max-height:none;z-index:40;background:var(--raised);padding:15px;box-shadow:-10px 0 40px rgba(0,0,0,.5);transform:translateX(105%);transition:transform .2s}
-  .filters.open{transform:none}
-  .ctl>.sg,.ctl>.crumbs{max-width:100%;overflow-x:auto}
-  .chart{padding:10px 6px 6px}
-  #top{padding:10px 15px}
+  .mob{display:inline-flex!important}.head.mob{display:flex!important}.dsk{display:none!important}
+  #top{padding:0 15px}#view{height:auto;padding:10px 15px 30px;gap:12px}
+  .bar3{grid-template-columns:auto minmax(0,1fr)}.sumt{grid-column:2;grid-row:1}
+  .bar3>.btn{min-height:40px}.bar3>.mob{justify-self:start}
+  .pills{grid-column:1/-1;grid-row:2;flex-direction:column;align-items:flex-start;gap:6px;overflow:visible;padding:0}
+  .pills .sg{max-width:100%;overflow-x:auto;scrollbar-width:none}.pills .sg>*{flex:none}.pills .crumbs button{padding:0 8px}
+  .lay,.lay.wp{display:flex;flex-direction:column;gap:16px}
+  #chart{flex:none;height:max(320px,44vh)}
+  .rng{flex-wrap:wrap;justify-content:space-between;padding:0;gap:8px}.rtrack{flex:0 0 100%}.rng .btn{min-height:32px}
+  .filters{position:fixed;inset:0 0 0 auto;width:min(320px,88vw);z-index:40;background:var(--raised);padding:15px;box-shadow:-10px 0 40px rgba(0,0,0,.5);transform:translateX(105%);visibility:hidden;transition:transform .2s}
+  .filters.open{transform:none;visibility:visible}.filters .chk,.filters summary{min-height:40px}
+  .progs button{min-height:44px}.progs .go{width:44px}
+  #sum{position:fixed;inset:auto 0 0 0;width:auto;max-height:75vh;border-radius:15px 15px 0 0;z-index:30}
+  #sum.slide{animation-name:su}@keyframes su{from{transform:translateY(40px);opacity:0}}
 }
 .scrim{position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.5)}
 /* Mebius style switch: light grey page, white cards with soft shadow, system sans, blue accent, vivid series */
@@ -241,42 +270,16 @@ dialog form{display:flex;flex-direction:column;gap:14px}
 .mb:not(.light){--canvas:#0c0c0e;--surface:#17171a;--raised:#1f1f23;--track:#2a2a2f;--line:#232327;--line2:#2e2e34;--text:#e4e4e7;--strong:#fff;--muted:#8d8d96;--accent:#60a5fa;--asoft:rgba(96,165,250,.16);--nsoft:rgba(255,255,255,.06);--up:#4ade80;--usoft:rgba(74,222,128,.14);--warn:#f87171;--wsoft:rgba(248,113,113,.14);--band:rgba(255,255,255,.06)}
 .mb,.mb button,.mb input{font-family:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
 .mb .num,.mb .ax,.mb .kh .big,.mb .chipd,.mb .k{font-family:'Inter',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.mb .card,.mb .chart{border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 0 0 1px var(--line)}
 .mb .kh .big{font-weight:600;letter-spacing:-.02em}
-.mb .kh .ic{border-radius:8px}
-.mb .ln{stroke-width:1.5}.mb .ln.hi{stroke-width:2.25}
-.mb .sg button[aria-pressed=true],.mb .crumbs [aria-current]{background:var(--surface);color:var(--strong);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.mb .sg,.mb .crumbs{background:var(--track);border-color:transparent}
-.mb #top{background:var(--canvas)}
-.mb .lgi button[aria-pressed=true]{background:var(--track)}
+.mb .ln{stroke-width:1.5}.mb .ln.hi{stroke-width:2.25}.mb .ln.thin{stroke-width:1}
+.mb .sg button[aria-pressed=true]{background:var(--surface);color:var(--strong);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mb .sg{background:var(--track);border-color:transparent}
 .mb .tip{border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-.rng{display:flex;flex-direction:column;gap:6px;padding:10px 6px 2px;border-top:1px solid var(--line);margin-top:6px}
-.rtrack{position:relative;height:34px;color:var(--muted)}
-.rtrack svg{position:absolute;inset:3px 0;width:100%;height:28px}
-.rsel{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 14%,transparent);border-left:2px solid var(--accent);border-right:2px solid var(--accent);border-radius:4px;pointer-events:none}
-.rtrack input{position:absolute;inset:0;width:100%;height:34px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
-.rtrack input::-webkit-slider-runnable-track{background:none;height:34px}
-.rtrack input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:16px;height:34px;border-radius:5px;background:var(--accent);border:2px solid var(--canvas);cursor:ew-resize}
-.rtrack input::-moz-range-thumb{pointer-events:auto;width:12px;height:30px;border-radius:5px;background:var(--accent);border:2px solid var(--canvas);cursor:ew-resize}
-.rtrack input::-moz-range-track{background:none}
-.rtrack input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--strong);outline-offset:1px}
-/* Compact spacing: mouse and wide screens only (see compactOn). No text under 12px, no button under 32px. */
+/* Compact spacing: mouse and wide screens only (see compactOn). No text under 12px, no button under 24px. */
 .compact{font-size:14px;line-height:1.4}
-.compact #top{padding:6px 20px}.compact #view{padding:12px 20px 30px;gap:12px}
-.compact .title h1{font-size:22px!important}
-.compact .dd{min-height:36px}.compact .btn.sm,.compact .sg button,.compact .crumbs a,.compact .crumbs span{min-height:32px}
-.compact .lay{grid-template-columns:210px minmax(0,1fr) 270px;gap:15px}.compact .lay.nosum{grid-template-columns:210px minmax(0,1fr)}
-.compact .filters,.compact .side{top:64px}.compact .filters{max-height:calc(100vh - 76px)}
-.compact .filters summary{min-height:36px}.compact .filters .chk{padding:2px 0}.compact .filters .chk input{width:18px;height:18px;margin:1px 0 0}.compact .filters .link{min-height:24px}
-.compact .card{padding:15px;gap:10px}.compact .ins{gap:8px}
-.compact .chart{padding:10px 12px 6px}.compact .kh{gap:2px;padding:0 4px 5px}.compact .kh .big{font-size:24px}
-.compact .lgt{gap:2px 4px;padding:0 0 5px}
-.compact .lgi button[data-hi]{flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;min-height:32px;padding:0 6px}
-.compact .lgi .go{height:32px}
-.compact .rng{padding:6px 4px 0;margin-top:4px;gap:4px}
-.compact .ax,.compact .axt,.compact .lab,.compact .cb text,.compact .seg text,.compact .filters summary .n,.compact .ins b.k{font-size:12px}
-@media(min-width:801px) and (max-width:1180px){.compact .lay{grid-template-columns:210px minmax(0,1fr)}}
-</style>
+.compact .dd{min-height:36px}.compact .btn.sm,.compact .sg button{min-height:32px}.compact .rng .btn{min-height:26px}
+.compact .filters summary{min-height:30px}.compact .filters .chk{min-height:26px}.compact .filters .chk input{width:16px;height:16px}
+.compact .progs button{min-height:32px}.compact .ins{gap:8px}
 <style>/* Libre Franklin (SIL OFL 1.1), Latin subset, embedded so exported HTML works offline */
 @font-face {
   font-family: 'Libre Franklin';
@@ -366,13 +369,14 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const grp = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const CHEV = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>';
 const RIGHT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>';
+const PANEL = d => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 4v16${d}"/></svg>`;
 const USER = { n: 'Rani Prameswari', role: 'Audience analyst' };
 
 /* ---------- state ---------- */
 const KEY = 'convex-ts-v1';
 const allF = () => Object.fromEntries([['city', CITIES.map(c => c[0])], ...Object.entries(DIMS).map(([k, d]) => [k, d.v.map(v => v[0])])]);
-const fresh = () => ({ v: 1, grain: 'weeks', metric: 'share', path: [], hi: null, sum: true, compet: false, gl: false, theme: '', f: allF() });
-let S, pop = null, drawer = false, hover = null, ready = false, D = null, geo = null;
+const fresh = () => ({ v: 1, grain: 'weeks', metric: 'share', path: [], hi: null, compet: false, gl: false, theme: '', f: allF() });
+let S, pop = null, drawer = false, sumOpen = false, slide = false, openF = null, hover = null, ready = false, D = null, geo = null;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
 const okS = x => x && x.v === 1 && (x.rng == null || typeof x.rng === 'object') && GRAINS[x.grain] && METRICS[x.metric] && Array.isArray(x.path) && x.path.length <= 3 && x.f && Object.keys(allF()).every(k => Array.isArray(x.f[k]));
 if (!okS(S)) S = fresh();
@@ -381,7 +385,10 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 /* ---------- audience model ---------- */
 const sel = k => new Set(S.f[k]);
 const universe = () => CITIES.filter(c => sel('city').has(c[0])).reduce((a, c) => a + c[2], 0) * Object.entries(DIMS).reduce((a, [k, d]) => a * d.v.filter(v => sel(k).has(v[0])).reduce((x, v) => x + v[2], 0), 1);
-const affinity = sid => Object.entries(DIMS).reduce((a, [k, d]) => { const vs = d.v.filter(v => sel(k).has(v[0])), w = vs.reduce((x, v) => x + v[2], 0); return w ? a * vs.reduce((x, v) => x + v[2] * AFF(sid, v[0]), 0) / w : a; }, 1);
+// Stations are stronger in some cities; divided by the five-city average so the unfiltered numbers stay the same.
+const cityAvg = (sid, cs) => cs.reduce((x, c) => x + c[2] * AFF(sid, c[0]), 0) / cs.reduce((x, c) => x + c[2], 0);
+const cityLift = sid => { const cs = CITIES.filter(c => sel('city').has(c[0])); return cs.length ? cityAvg(sid, cs) / cityAvg(sid, CITIES) : 1; };
+const affinity = sid => cityLift(sid) * Object.entries(DIMS).reduce((a, [k, d]) => { const vs = d.v.filter(v => sel(k).has(v[0])), w = vs.reduce((x, v) => x + v[2], 0); return w ? a * vs.reduce((x, v) => x + v[2] * AFF(sid, v[0]), 0) / w : a; }, 1);
 const STATION = id => STATIONS.find(s => s.id === id), CAT = id => CATEGORIES.find(c => c.id === id);
 const hourOf = (g, t) => g === 'hours' ? t : g === 'minutes' ? 19 : null;
 // Share (% of TV viewers) per station at time t, normalised so the listed stations hold 100 - OTHERS.
@@ -401,6 +408,8 @@ const conv = (share, p, u) => ({ share, tvr: share / 100 * p, viewers: share / 1
 /* ---------- series per drill level ---------- */
 const level = () => S.path.length;
 const effGrain = () => level() === 3 ? 'minutes' : level() === 2 && ['hours', 'minutes'].includes(S.grain) ? 'days' : S.grain;
+// The strong line: the program's own station, the chosen (or first) program, or whatever is highlighted.
+const focusId = () => { const lv = level(); if (lv === 3) return S.path[0]; if (lv === 2) { const p = progs(S.path[1]); return (p.find(x => x.id === S.hi) || p[0]).id; } return (lv ? CATEGORIES : STATIONS).some(x => x.id === S.hi) ? S.hi : null; };
 const progs = cid => PROGRAMS[cid].map(([n, h], i) => ({ id: cid + i, n, h }));
 const build = () => {
   const g = effGrain(), n = GRAINS[g].count, u = universe(), [sid, cid, pid] = S.path;
@@ -432,55 +441,68 @@ const rangeOf = g => { const G = GRAINS[g]; if (!G.win) return null; const r = S
 const setRange = (g, a, b, moved) => { const n = GRAINS[g].count; a = Math.max(0, Math.min(n - 3, a)); b = Math.max(2, Math.min(n - 1, b)); if (b - a < 2) moved === 'a' ? a = b - 2 : b = a + 2; S.rng = { ...(S.rng || {}), [g]: [a, b] }; };
 const rangeBar = () => {
   if (!D?.rg) return '';
-  const g = D.g, n = GRAINS[g].count, [a, b] = D.rg, f = D.full.series.find(x => x.id === S.hi) || D.full.series[0], v = f.pts.map(p => p[S.metric]), mx = Math.max(...v), mn = Math.min(...v);
+  const g = D.g, n = GRAINS[g].count, [a, b] = D.rg, f = D.full.series.find(x => x.id === focusId()) || D.full.series[0], v = f.pts.map(p => p[S.metric]), mx = Math.max(...v), mn = Math.min(...v);
   const path = v.map((y, i) => `${i ? 'L' : 'M'}${(i / (n - 1) * 100).toFixed(2)},${(26 - (y - mn) / (mx - mn || 1) * 22).toFixed(2)}`).join('');
   const L = a / (n - 1) * 100, R = b / (n - 1) * 100, presets = [[GRAINS[g].win, 'Latest ' + GRAINS[g].win], [n, 'All ' + n]];
-  return `<div class="rng" aria-label="Time range"><div class="row wrap" style="justify-content:space-between;gap:6px"><span class="s muted">Showing <b class="strong">${esc(D.full.xs[a])} – ${esc(D.full.xs[b])}</b> · ${b - a + 1} of ${n} ${GRAINS[g].n.toLowerCase()}</span><span class="row" style="gap:4px">${presets.map(([k, l]) => `<button class="btn q sm" data-rng="${k}" aria-pressed="${b === n - 1 && b - a + 1 === k}">${l}</button>`).join('')}</span></div>
-    <div class="rtrack"><svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"/></svg><div class="rsel" style="left:${L}%;width:${R - L}%"></div>
-    <input type="range" min="0" max="${n - 1}" value="${a}" data-r="a" aria-label="Range start" aria-valuetext="${esc(D.full.xs[a])}"><input type="range" min="0" max="${n - 1}" value="${b}" data-r="b" aria-label="Range end" aria-valuetext="${esc(D.full.xs[b])}"></div></div>`;
+  return `<div class="rng" role="group" aria-label="Time range"><div class="rtrack"><svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"/></svg><div class="rsel" style="left:${L}%;width:${R - L}%"></div>
+    <input type="range" min="0" max="${n - 1}" value="${a}" data-r="a" aria-label="Range start" aria-valuetext="${esc(D.full.xs[a])}"><input type="range" min="0" max="${n - 1}" value="${b}" data-r="b" aria-label="Range end" aria-valuetext="${esc(D.full.xs[b])}"></div>
+    <span class="muted"><b class="strong">${esc(D.full.xs[a])} – ${esc(D.full.xs[b])}</b> · ${b - a + 1} of ${n} ${GRAINS[g].n.toLowerCase()}</span><span class="row" style="gap:4px">${presets.map(([k, l]) => `<button class="btn q sm" data-rng="${k}" aria-pressed="${b === n - 1 && b - a + 1 === k}">${l}</button>`).join('')}</span></div>`;
 };
 
 /* ---------- formatting ---------- */
 const fmt = (v, m = S.metric) => m === 'viewers' ? (Math.abs(v) >= 1000 ? (v / 1000).toFixed(2) + ' M' : grp(v) + ' k') : v.toFixed(m === 'tvr' ? 2 : 1) + (m === 'share' ? '%' : '');
 const signed = v => (v >= 0 ? '+' : '−') + fmt(Math.abs(v));
-const nice = mx => { const p = 10 ** Math.floor(Math.log10(mx || 1)), f = mx / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; };
+const nice = mx => { const p = 10 ** Math.floor(Math.log10(mx || 1)), f = mx / p; return [1, 1.2, 1.6, 2, 3.2, 4, 6, 8, 10].find(k => f <= k) * p; };
 
 /* ---------- chart (SVG) ---------- */
 const chart = () => {
   const box = $('#chart'); if (!box) return;
-  const W = Math.max(300, box.clientWidth || 900), mob = W < 560, H = mob ? 300 : 430, gl = level() === 3 && S.gl, seg = level() === 3;
-  const m = { l: mob ? 42 : 58, r: mob ? 8 : 120, t: seg ? 58 : 24, b: 32 }, pw = W - m.l - m.r, ph = H - m.t - m.b, n = D.xs.length;
+  const W = Math.max(300, box.clientWidth || 900), mob = W < 560, H = Math.max(300, box.clientHeight || 430), lv = level(), seg = lv === 3, gl = seg && S.gl;
+  const tags = lv < 2 || (seg && S.compet && !gl), focus = focusId(), where = pathText();
+  const m = { l: mob ? 42 : 58, r: tags ? Math.max(...D.series.map(x => x.n.length)) * 7.4 + (mob ? 20 : seg ? 32 : 56) : 14, t: where && mob ? 44 : 28, b: 28 }, pw = W - m.l - m.r, ph = H - m.t - m.b, n = D.xs.length;
   const X = i => m.l + (n === 1 ? pw / 2 : i / (n - 1) * pw);
   let Y, yticks, yl;
-  if (gl) { const mx = nice(Math.max(...D.gl.map(x => Math.max(x.gain, x.loss)))); Y = v => m.t + ph / 2 - v / mx * ph / 2; yticks = [-mx, -mx / 2, 0, mx / 2, mx]; yl = 'Viewers per minute (thousands): tuned in above, left below'; }
-  else { const mx = nice(Math.max(...D.series.flatMap(s => s.pts.map(p => p[S.metric]))) * 1.08); Y = v => m.t + ph - v / mx * ph; yticks = [0, .25, .5, .75, 1].map(k => k * mx); yl = METRICS[S.metric].unit; }
+  if (gl) { const mx = nice(Math.max(...D.gl.map(x => Math.max(x.gain, x.loss))) * 1.25); Y = v => m.t + ph / 2 - v / mx * ph / 2; yticks = [-mx, -mx / 2, 0, mx / 2, mx]; yl = 'Viewers per minute (thousands): tuned in above, left below'; }
+  else { const top = l => Math.max(...l.flatMap(s => s.pts.map(p => p[S.metric]))), mx = nice(Math.max(top(D.series) * 1.08, seg ? top(D.series.slice(0, 1)) * (mob ? 1.5 : 1.25) : 0)); Y = v => m.t + ph - v / mx * ph; yticks = [0, .25, .5, .75, 1].map(k => k * mx); yl = METRICS[S.metric].unit; }
   const step = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(pw / (mob ? 58 : 76)))));
-  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(yl)}, by ${GRAINS[D.g].n.toLowerCase()}. Use the arrow keys to read values." tabindex="0" id="svg"><text class="axt" x="0" y="11">${esc(yl)}</text>`;
-  s += yticks.map(v => `<line class="grid" x1="${m.l}" x2="${m.l + pw}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${gl ? grp(Math.abs(v)) : fmt(v)}</text>`).join('');
-  s += D.xs.map((x, i) => i % step === 0 ? `<text class="ax" x="${X(i)}" y="${H - 10}" text-anchor="middle">${esc(x)}</text>` : '').join('');
-  s += '<g id="band"></g>';
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(yl)}, by ${GRAINS[D.g].n.toLowerCase()}. Use the arrow keys to read values." tabindex="0" id="svg"><text class="axt" x="0" y="12">${esc(yl)}${where && !mob ? ` · ${esc(where)}` : ''}</text>${where && mob ? `<text class="axt" x="0" y="29">${esc(where)}</text>` : ''}`;
+  s += yticks.map(v => `<text class="ax" x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${gl ? grp(Math.abs(v)) : fmt(v)}</text>`).join('');
+  s += D.xs.map((x, i) => i % step === 0 ? `<line class="grid" x1="${X(i)}" x2="${X(i)}" y1="${m.t}" y2="${m.t + ph}"/><text class="ax" x="${X(i)}" y="${H - 8}" text-anchor="middle">${esc(x)}</text>` : '').join('');
+  s += '<g id="band"></g>'; let over = '';
   if (seg) {
     const cw = pw / (n - 1);
-    s += D.bands.map(([a, b]) => `<g class="cb"><rect x="${X(a) - cw / 2}" y="${m.t}" width="${(b - a) * cw}" height="${ph}"/><text x="${X((a + b - 1) / 2)}" y="${m.t + ph - 6}" text-anchor="middle">CB</text></g>`).join('');
-    s += D.segs.map(([st, , name], i) => `<g class="seg"><line class="grid" x1="${X(st)}" x2="${X(st)}" y1="${m.t - 20 + (i % 2) * 13}" y2="${m.t + ph}" stroke-dasharray="2 3"/><text x="${X(st) + 3}" y="${m.t - 22 + (i % 2) * 13}">${esc(mob ? name.split(' ')[0] : name)}</text></g>`).join('');
+    const own = D.series[0].pts.map(p => gl ? null : Y(p[S.metric])), cy = i => gl ? m.t + ph - 28 : Math.min(m.t + ph - 28, own[i] + 14);
+    s += D.bands.map(([a, b]) => { const mid = (a + b - 1) / 2, y = cy(Math.round(mid)); return `<g class="cb"><rect x="${X(a) - cw / 2}" y="${m.t}" width="${(b - a) * cw}" height="${ph}"/><rect class="chip-cb" x="${X(mid) - 13}" y="${y}" width="26" height="24" rx="5"/><text x="${X(mid)}" y="${y + 16.5}" text-anchor="middle">CB</text></g>`; }).join('');
+    // Segment names sit just above the line; a tag that would touch an earlier one moves up.
+    const put = [], h = mob ? 22 : 42;
+    over = D.segs.map(([st, len, full]) => {
+      const name = mob && full.length > 10 ? full.split(' ')[0] : full;
+      const w = Math.max(name.length, 7) * 7 + 18, x = Math.max(m.l, Math.min(mob ? X(st + len / 2) - w / 2 : X(st) + 4, m.l + pw - w)), at = own.filter((_, i) => X(i) >= x - 4 && X(i) <= x + w + 4);
+      let y = gl ? m.t + 4 : Math.min(...at) - h - 8;
+      for (const q of put.slice().sort((a, b) => gl ? a.y - b.y : b.y - a.y)) if (x < q.x + q.w + 4 && q.x < x + w + 4 && Math.abs(y - q.y) < h + 4) y = gl ? q.y + h + 4 : q.y - h - 4;
+      put.push({ x, y, w }); return `<div class="seg" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${w}px;height:${h}px">${mob ? '' : '<span class="muted">Segment</span>'}<b>${esc(name)}</b></div>`;
+    }).join('');
   }
   if (gl) {
     const bw = Math.max(2, pw / n * .7);
     s += `<line x1="${m.l}" x2="${m.l + pw}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)"/>` + D.gl.map((x, i) => `<rect x="${X(i) - bw / 2}" y="${Y(x.gain)}" width="${bw}" height="${Y(0) - Y(x.gain)}" rx="2" fill="var(--gain)"/><rect x="${X(i) - bw / 2}" y="${Y(0)}" width="${bw}" height="${Y(-x.loss) - Y(0)}" rx="2" fill="var(--loss)"/>`).join('');
   } else {
-    const focus = seg ? D.series[0].id : D.series.some(x => x.id === S.hi) ? S.hi : null;
     const fs = D.series.find(x => x.id === focus);
     if (fs) s += `<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${fs.c};stop-opacity:.16"/><stop offset="1" style="stop-color:${fs.c};stop-opacity:0"/></linearGradient></defs><path fill="url(#ga)" d="${fs.pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p[S.metric]).toFixed(1)).join('')}L${X(n - 1)} ${m.t + ph}L${X(0)} ${m.t + ph}Z"/>`;
-    s += D.series.slice().sort((a, b) => (a.id === focus) - (b.id === focus)).map(se => `<path class="ln ${focus && se.id !== focus ? 'dim' : focus ? 'hi' : ''}" style="stroke:${se.c}" d="${se.pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p[S.metric]).toFixed(1)).join('')}"/>`).join('');
-    if (!mob) {
-      // End labels sorted by value and pushed apart so they never overlap.
-      const labs = D.series.map(se => ({ se, y: Y(se.pts[n - 1][S.metric]) })).sort((a, b) => a.y - b.y);
-      for (let i = 1; i < labs.length; i++) labs[i].y = Math.max(labs[i].y, labs[i - 1].y + 14);
-      const over = labs.length ? labs[labs.length - 1].y - (m.t + ph) : 0; if (over > 0) labs.forEach(l => l.y -= over);
-      s += labs.map(({ se, y }) => `<text class="lab ${focus && se.id !== focus ? 'dim' : ''}" data-hi="${se.id}" x="${m.l + pw + 8}" y="${y + 4}" style="fill:${se.c}">${esc(se.n)}</text>`).join('');
+    s += D.series.slice().sort((a, b) => (a.id === focus) - (b.id === focus)).map(se => `<path class="ln ${focus && se.id !== focus ? (seg ? 'thin' : 'dim') : focus ? 'hi' : ''}" style="stroke:${se.c}" d="${se.pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p[S.metric]).toFixed(1)).join('')}"/>`).join('');
+    if (tags) {
+      // Name tags at the line ends, sorted by value and pushed apart so they never overlap.
+      const gap = 27, x0 = m.l + pw, tx = x0 + (mob ? 6 : 16), labs = D.series.map(se => ({ se, y0: Y(se.pts[n - 1][S.metric]) })).map(l => ({ ...l, y: l.y0 })).sort((a, b) => a.y - b.y), last = labs.length - 1;
+      labs.forEach((l, i) => { l.y = Math.max(l.y, i ? labs[i - 1].y + gap : m.t + 4); });
+      for (let i = last; i >= 0; i--) labs[i].y = Math.min(labs[i].y, m.t + ph - 6 - (last - i) * gap);
+      s += labs.map(({ se, y, y0 }) => `<path class="ld ${focus && se.id !== focus && !seg ? 'dim' : ''}" style="stroke:${se.c}" d="M${x0} ${y0.toFixed(1)}L${tx} ${y.toFixed(1)}"/>`).join('');
+      over += labs.map(({ se, y }) => {
+        const on = se.id === focus, st = `style="--c:${se.c};top:${(y - 12).toFixed(1)}px;${mob ? 'right:0' : `left:${tx}px`}"`;
+        return seg ? `<div class="tag" ${st}><span>${esc(se.n)}</span></div>` : `<div class="tag ${focus && !on ? 'dim' : on ? 'on' : ''}" ${st}><button data-hi="${se.id}" aria-pressed="${on}" title="Highlight ${esc(se.n)}">${esc(se.n)}</button>${!mob || on ? `<button class="go" data-drill="${se.id}" aria-label="Open ${esc(se.n)}" title="Open ${esc(se.n)}">${RIGHT}</button>` : ''}</div>`;
+      }).join('');
     }
   }
-  s += `<g id="hov"></g><rect id="hit" x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent"/></svg><div class="tip" id="tip" hidden></div>`;
+  s += `<g id="hov"></g><rect id="hit" x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent"/></svg>${over}<div class="tip" id="tip" hidden></div>`;
   box.innerHTML = s; geo = { X, Y, m, pw, ph, n, W, gl };
   if (hover != null) showHover(Math.min(hover, n - 1));
 };
@@ -490,8 +512,8 @@ const showHover = i => {
   if (i == null) { $('#hov').innerHTML = ''; $('#band').innerHTML = ''; tip.hidden = true; return; }
   const cw = Math.max(8, Math.min(44, geo.pw / Math.max(1, geo.n - 1)));
   $('#band').innerHTML = `<rect x="${X(i) - cw / 2}" y="${m.t}" width="${cw}" height="${ph}" rx="6" fill="var(--asoft)"/>`;
-  const focus = level() === 3 ? D.series[0].id : S.hi, row = (c, l, v, dim) => `<div class="r" ${dim ? 'style="opacity:.55"' : ''}><i style="background:${c}"></i><span class="ell">${esc(l)}</span><span class="num">${v}</span></div>`;
-  $('#hov').innerHTML = `<line class="xh" x1="${X(i)}" x2="${X(i)}" y1="${m.t}" y2="${m.t + ph}"/>` + (gl ? '' : D.series.filter(se => !focus || se.id === focus).map(se => `<circle cx="${X(i)}" cy="${Y(se.pts[i][S.metric])}" r="4" style="fill:${se.c}" stroke="var(--surface)" stroke-width="2"/>`).join(''));
+  const focus = focusId(), row = (c, l, v, dim) => `<div class="r" ${dim ? 'style="opacity:.55"' : ''}><i style="background:${c}"></i><span class="ell">${esc(l)}</span><span class="num">${v}</span></div>`;
+  $('#hov').innerHTML = `<line class="xh" x1="${X(i)}" x2="${X(i)}" y1="${m.t}" y2="${m.t + ph}"/>` + (gl ? '' : D.series.filter(se => !focus || se.id === focus).map(se => `<circle cx="${X(i)}" cy="${Y(se.pts[i][S.metric])}" r="4" style="fill:${se.c}" stroke="var(--canvas)" stroke-width="2"/>`).join(''));
   let body;
   if (level() === 3) {
     const p = D.series[0].pts[i], g = D.gl[i], sg = D.segAt(i);
@@ -503,14 +525,17 @@ const showHover = i => {
   tip.style.left = (x + 14 + tw > bw - 4 ? Math.max(4, x - tw - 14) : x + 14) + 'px'; tip.style.top = (m.t * sx + 4) + 'px';
 };
 
-/* ---------- side: legend + summary ---------- */
-// Legend at the top of the chart card: name, current value, tap to highlight, arrow to open the next level.
-const legend = () => D.series.length < 2 ? '' : `<div class="lgt" role="group" aria-label="Series, tap to highlight">${D.series.map(se => `<span class="lgi ${S.hi && S.hi !== se.id ? 'off' : ''}"><button data-hi="${se.id}" aria-pressed="${S.hi === se.id}"><span class="row" style="gap:6px"><span class="sw" style="background:${se.c}"></span><span class="ell">${esc(se.n)}</span></span><span class="num">${fmt(se.pts[se.pts.length - 1][S.metric])}${se.sub ? ` <span class="muted s">${se.sub}</span>` : ''}</span></button>${se.drill ? `<button class="go" data-drill="${se.id}" aria-label="Open ${esc(se.n)}">${RIGHT}</button>` : ''}</span>`).join('')}</div>`;
-// Headline above the chart: the focused (or leading) series, its latest value and change since the first point.
+/* ---------- program list + summary ---------- */
+const pathText = () => { const [sid, cid, pid] = S.path, p = pid && progs(cid).find(x => x.id === pid), hh = h => String(h).padStart(2, '0') + ':00'; return [sid && STATION(sid).n, cid && CAT(cid).n, p && `${p.n} ${hh(p.h)}–${hh(p.h + 1)}`].filter(Boolean).join(' · '); };
+const progList = () => {
+  const lv = level(), on = lv === 3 ? S.path[2] : focusId();
+  return `<div class="progs" role="group" aria-label="Programs">${progs(S.path[1]).map(p => `<div class="${p.id === on ? 'on' : ''}"><button ${lv === 3 ? `data-prog="${p.id}"` : `data-hi="${p.id}"`} aria-pressed="${p.id === on}">${esc(p.n)}</button>${lv === 2 ? `<button class="go" data-drill="${p.id}" aria-label="Open ${esc(p.n)}" title="Open ${esc(p.n)}">${RIGHT}</button>` : ''}</div>`).join('')}</div>`;
+};
+// Headline of the summary panel: the focused (or leading) series, its latest value and change since the first point.
 const kpiHead = () => {
-  const n = D.xs.length, seg = level() === 3, f = seg ? D.series[0] : D.series.find(x => x.id === S.hi) || D.series.slice().sort((a, b) => b.pts[n - 1][S.metric] - a.pts[n - 1][S.metric])[0];
+  const n = D.xs.length, seg = level() === 3, f = seg ? D.series[0] : D.series.find(x => x.id === focusId()) || D.series.slice().sort((a, b) => b.pts[n - 1][S.metric] - a.pts[n - 1][S.metric])[0];
   const metric = seg && S.gl ? 'viewers' : S.metric, v = f.pts[n - 1][metric], d = v - f.pts[0][metric], up = d >= 0;
-  return `<div class="kh"><div class="row" style="gap:8px"><span class="ic" style="background:${f.c}"></span><span class="strong">${esc(f.n)}</span><span class="muted s">${seg ? 'end of program' : S.hi ? 'highlighted' : 'leader'} · ${esc(D.xs[n - 1])}</span></div>
+  return `<div class="kh"><div class="row" style="gap:8px"><span class="ic" style="background:${f.c}"></span><span class="strong">${esc(f.n)}</span><span class="muted s">${seg ? 'end of program' : focusId() ? 'highlighted' : 'leader'} · ${esc(D.xs[n - 1])}</span></div>
   <div class="row" style="gap:10px;align-items:baseline"><span class="big num">${fmt(v, metric)}</span><span class="chipd ${up ? 'up' : 'dn'}">${up ? '▲' : '▼'} ${up ? 'up' : 'down'} ${fmt(Math.abs(d), metric)}</span><span class="s muted">since ${esc(D.xs[0])}</span></div></div>`;
 };
 const audienceText = () => { const c = sel('city'), parts = [c.size === CITIES.length ? 'all 5 cities' : CITIES.filter(x => c.has(x[0])).map(x => x[1]).join(', ')]; Object.entries(DIMS).forEach(([k, d]) => { const s = sel(k); if (s.size < d.v.length) parts.push(d.v.filter(v => s.has(v[0])).map(v => v[1]).join(', ')); }); return parts.join('; '); };
@@ -527,28 +552,43 @@ const insights = () => {
     const r = D.series.slice().sort((a, b) => last(b) - last(a)), ch = D.series.map(se => [se, last(se) - se.pts[0][S.metric]]).sort((a, b) => b[1] - a[1]);
     out.push(`${esc(r[0].n)} leads at ${D.xs[n - 1]} with ${fmt(last(r[0]))} ${M}${r[1] ? `, ahead of ${esc(r[1].n)} (${fmt(last(r[1]))})` : ''}.`);
     out.push(`${esc(ch[0][0].n)} grew the most since ${D.xs[0]} (${signed(ch[0][1])}); ${esc(ch.at(-1)[0].n)} ${ch.at(-1)[1] < 0 ? 'fell the most' : 'grew the least'} (${signed(ch.at(-1)[1])}).`);
-    const h = D.series.find(se => se.id === S.hi); if (h) out.push(`${esc(h.n)} ranks ${r.indexOf(h) + 1} of ${r.length} at ${D.xs[n - 1]}.`);
+    const h = D.series.find(se => se.id === focusId()); if (h) out.push(`${esc(h.n)} ranks ${r.indexOf(h) + 1} of ${r.length} at ${D.xs[n - 1]}.`);
   }
   out.push(`Audience: ${esc(audienceText())}; about ${universe() >= 1000 ? (universe() / 1000).toFixed(1) + " million" : grp(universe()) + " thousand"} people.`);
   return `<ol class="ins">${out.map((x, i) => `<li><b class="k">${i + 1}</b><span>${x}</span></li>`).join('')}</ol>`;
 };
 
+const summary = () => `<aside id="sum" class="${slide ? 'slide' : ''}" aria-label="Summary"><div class="head"><h2>Summary</h2><button class="ghost" data-act="sumx" aria-label="Close summary" title="Close summary">${PANEL('M10 8l4 4-4 4M4 12h10')}</button></div>${kpiHead()}${insights()}</aside>`;
+
 /* ---------- filters ---------- */
 const nChanged = () => Object.entries(allF()).filter(([k, v]) => S.f[k].length < v.length).length;
+const DIMN = k => k === 'city' ? 'City' : k === 'sec' ? 'SEC' : DIMS[k].n;
 const filterPanel = () => {
-  const groups = [['city', 'City', CITIES]].concat(Object.entries(DIMS).map(([k, d]) => [k, d.n, d.v]));
-  return `<aside class="filters ${drawer ? 'open' : ''}" aria-label="Audience filters"><div class="head" style="padding-bottom:6px"><span class="over">Audience</span>${nChanged() ? '<button class="link s" data-act="clearf">Clear all</button>' : '<span class="s muted">Everyone</span>'}<button class="ghost mob" data-act="drawer" aria-label="Close filters" style="width:36px;height:36px">✕</button></div>
-  ${groups.map(([k, l, vs]) => { const s = sel(k), part = s.size < vs.length; return `<details ${part || k === 'city' ? 'open' : ''}><summary>${esc(l)} <span class="row" style="gap:6px">${part ? `<span class="n">${s.size}/${vs.length}</span>` : ''}${CHEV}</span></summary><div class="opts">${vs.map(([id, lab]) => `<label class="chk"><input type="checkbox" data-f="${k}" value="${id}" ${s.has(id) ? 'checked' : ''}>${esc(lab)}</label>`).join('')}<div class="row s" style="gap:14px"><button class="link" data-all="${k}">All</button><button class="link" data-none="${k}">None</button></div></div></details>`; }).join('')}</aside>${drawer ? '<div class="scrim" data-act="drawer"></div>' : ''}`;
+  openF ??= new Set(Object.entries(allF()).filter(([k, v]) => S.f[k].length < v.length).map(x => x[0]));
+  const lv = level(), box = (k, l, badge, opts, tip) => `<details data-k="${k}" ${openF.has(k) ? 'open' : ''}><summary ${tip ? `title="${esc(tip)}"` : ''}><span>${esc(l)}</span><span class="row" style="gap:6px">${badge}${CHEV}</span></summary><div class="opts">${opts}</div></details>`;
+  const aud = k => {
+    const vs = k === 'city' ? CITIES : DIMS[k].v, s = sel(k), part = s.size < vs.length;
+    return box(k, DIMN(k), part ? `<span class="n">${s.size}/${vs.length}</span>` : '', vs.map(([id, lab]) => `<label class="chk"><span>${esc(lab)}</span><input type="checkbox" data-f="${k}" value="${id}" ${s.has(id) ? 'checked' : ''}></label>`).join('') + `<div class="row" style="gap:14px"><button class="link" data-all="${k}">All</button><button class="link" data-none="${k}">None</button></div>`, k === 'sec' ? DIMS.sec.n : '');
+  };
+  // Station, Category, Program: one tick each. On its own level a tick highlights the line; above it, a tick switches what is open.
+  const pick = (k, l, vs, need) => {
+    const on = k < lv ? S.path[k] : k === lv ? focusId() : null, name = vs.find(v => v.id === on)?.n;
+    return box('p' + k, l, name ? `<span class="v">${esc(name)}</span>` : '', k > lv ? `<p class="muted s">${need}</p>` : vs.map(v => `<label class="chk"><span>${esc(v.n)}</span><input type="checkbox" data-pick="${k}" value="${v.id}" ${v.id === on ? 'checked' : ''}></label>`).join(''));
+  };
+  return `<aside class="filters ${drawer ? 'open' : ''}" aria-label="Filters"><div class="head mob"><span class="strong">Filters</span><button class="ghost" data-act="drawer" aria-label="Close filters">✕</button></div>
+  <div>${Object.keys(DIMS).map(aud).join('')}</div><div>${pick(0, 'Station', STATIONS)}${pick(1, 'Category', CATEGORIES, 'Open a station first.')}${pick(2, 'Program', lv >= 2 ? progs(S.path[1]) : [], 'Open a category first.')}</div><div>${aud('city')}</div>${nChanged() ? '<button class="link s" data-act="clearf">Clear all</button>' : ''}</aside>${drawer ? '<div class="scrim" data-act="drawer"></div>' : ''}`;
 };
-const emptyDim = () => { const k = Object.keys(allF()).find(k => !S.f[k].length); return k ? [k, k === 'city' ? 'City' : DIMS[k].n] : null; };
+const emptyDim = () => { const k = Object.keys(allF()).find(k => !S.f[k].length); return k ? [k, DIMN(k)] : null; };
 
 /* ---------- shell + render ---------- */
 const crumbs = () => {
-  const [sid, cid, pid] = S.path, items = [['Stations', 0], sid && [STATION(sid).n, 1], cid && [CAT(cid).n, 2], pid && [progs(cid).find(p => p.id === pid).n, 3]].filter(Boolean);
-  return `<nav class="crumbs" aria-label="Drill level">${items.map(([l, d], i) => (i ? '<i>›</i>' : '') + (i === items.length - 1 ? `<span aria-current="page">${esc(l)}</span>` : `<a href="#" data-up="${d}">${esc(l)}</a>`)).join('')}${level() < 3 ? `<i>›</i><span class="s" style="font-weight:500">${['Pick a station', 'Pick a category', 'Pick a program'][level()]}</span>` : ''}</nav>`;
+  const lv = level(), nx = lv < 3 && focusId(), kind = ['station', 'category', 'program'];
+  return `<nav class="sg crumbs" aria-label="Drill level">${['Station', 'Category', 'Program', 'Segment'].map((l, k) => (k ? '<i aria-hidden="true">›</i>' : '')
+    + (k === lv ? `<button aria-pressed="true" aria-current="step">${l}</button>` : k < lv ? `<button data-up="${k}" title="Back to ${l.toLowerCase()} level">${l}</button>`
+      : k === lv + 1 && nx ? `<button data-drill="${nx}">${l}</button>` : `<button aria-disabled="true" title="Pick a ${kind[k === lv + 1 ? lv : k - 1]} first, then ${l.toLowerCase()} opens.">${l}</button>`)).join('')}</nav>`;
 };
+let tT; const toast = m => { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tT); tT = setTimeout(() => { t.hidden = true; }, 3500); };
 const shell = () => { $('#top').innerHTML = `<div class="logo"><b></b>Convex <small>TV audience</small></div><span class="sp"></span>
-  <div class="sg dsk" role="group" aria-label="Visual style">${[['tb', 'Time Blocking'], ['mb', 'Mebius']].map(([k, l]) => `<button aria-pressed="${(S.style || 'tb') === k}" data-style="${k}">${l}</button>`).join('')}</div>
   <div class="ddw"><button class="dd" data-pop="me" aria-haspopup="true" aria-expanded="${pop === 'me'}" aria-label="Account and theme"><span class="av" style="--c:#2b7b77">RP</span><span class="dsk">Rani</span> ${CHEV}</button>${pop === 'me' ? `<div class="pop" role="menu"><div style="padding:8px 12px"><div class="strong">${USER.n}</div><div class="s muted">${USER.role}</div></div><div class="over" style="padding:6px 12px">Theme</div>${[['', 'System'], ['dark', 'Dark'], ['light', 'Light']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${S.theme === k}" data-theme="${k}">${l}</button>`).join('')}${matchMedia('(pointer: fine)').matches && innerWidth > 800 ? `<div class="over" style="padding:6px 12px">Spacing</div>${[['comfort', 'Comfort'], ['compact', 'Compact']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${wantCompact() === (k === 'compact')}" data-dens="${k}">${l}</button>`).join('')}` : ''}<div class="over" style="padding:6px 12px">Style</div>${[['tb', 'Time Blocking'], ['mb', 'Mebius']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${(S.style || 'tb') === k}" data-style="${k}">${l}</button>`).join('')}<button role="menuitem" data-act="reset">Reset view</button></div>` : ''}</div>`; };
 // Compact is the default with a mouse; a touch screen starts on Comfort until the user picks Compact
 const wantCompact = () => S.dens ? S.dens === 'compact' : !matchMedia('(any-pointer: coarse)').matches;
@@ -563,26 +603,35 @@ const render = () => {
   const metrics = Object.entries(METRICS).map(([k, x]) => `<button aria-pressed="${S.metric === k && !(lv === 3 && S.gl)}" data-metric="${k}">${x.n}</button>`).join('') + (lv === 3 ? `<button aria-pressed="${S.gl}" data-act="gl">Gain and loss</button>` : '');
   const title = lv === 3 ? D?.prog.n || PROGRAMS[S.path[1]].find((_, i) => S.path[1] + i === S.path[2])?.[0] : ['TV audience by station', `${STATION(S.path[0])?.n} by category`, `${CAT(S.path[1])?.n} programs on ${STATION(S.path[0])?.n}`][lv];
   const body = empty ? `<div class="card empty"><p class="strong">No audience selected for ${esc(empty[1])}.</p><p class="muted">Pick at least one value to see the numbers.</p><button class="btn sm" data-all="${empty[0]}">Select all</button></div>`
-    : `<div class="chart">${kpiHead()}${legend()}<div id="chart" style="position:relative">${ready ? '' : '<div class="skel" role="status" aria-label="Loading chart"></div>'}</div>${rangeBar()}</div>
-      ${lv === 3 ? `<div class="key"><span><span class="bx"></span>CB = commercial break</span><span>Dashed line = segment start</span>${S.gl ? `<span>${sw('var(--gain)')}Tuned in</span><span>${sw('var(--loss)')}Left</span>` : ''}<label class="chk" style="padding:0"><input type="checkbox" data-act="compet" ${S.compet ? 'checked' : ''}>Show competitors in this slot</label></div>` : ''}
-      <p class="s muted">Hover the chart, or focus it and use the arrow keys, to read values.${lv < 3 ? ' Tap a name to highlight it; the arrow opens the next level.' : ''}</p>`;
-  $('#view').innerHTML = `<div class="title"><div><h1 style="font-size:26px">${esc(title)}</h1><p class="muted s">${lv === 3 ? esc(STATION(S.path[0]).n) + (D ? ` · ${String(D.prog.h).padStart(2, '0')}:00–${String(D.prog.h + 1).padStart(2, '0')}:00` : '') + ' · ' : ''}${esc(audienceText())}</p></div>
-    <div class="row wrap"><button class="btn q sm mob" data-act="drawer">Filters${nChanged() ? ` (${nChanged()})` : ''}</button><button class="btn q sm dsk" data-act="sum" aria-pressed="${S.sum}">${S.sum ? 'Hide summary' : 'Show summary'}</button></div></div>
-    <div class="ctl"><div class="sg" role="group" aria-label="Time scale">${grains}</div><div class="sg" role="group" aria-label="Measure">${metrics}</div>${crumbs()}</div>
-    <div class="lay ${S.sum ? '' : 'nosum'}">${filterPanel()}<section class="col" style="gap:10px;min-width:0">${body}</section>
-    ${D ? `<div class="side">${S.sum || innerWidth <= 800 ? `<section class="card"><h2 style="font-size:16px">Summary</h2>${insights()}</section>` : ''}</div>` : ''}</div>
-    <p class="demo">Demo data. Fictional stations, programs, audience sizes and numbers.</p>`;
+    : `<div id="chart">${ready ? '' : '<div class="skel" role="status" aria-label="Loading chart"></div>'}</div>${rangeBar()}
+      ${lv === 3 ? `<div class="key"><span><span class="bx"></span>CB = commercial break</span>${S.gl ? `<span>${sw('var(--gain)')}Tuned in</span><span>${sw('var(--loss)')}Left</span>` : ''}<label class="chk"><input type="checkbox" data-act="compet" ${S.compet ? 'checked' : ''}>Show competitors in this slot</label></div>` : ''}`;
+  $('#view').innerHTML = `<h1 class="sr">${esc(title)}</h1>
+    <div class="bar3"><button class="btn q sm mob" data-act="drawer">Filters${nChanged() ? ` (${nChanged()})` : ''}</button>
+      <div class="pills"><div class="sg" role="group" aria-label="Time scale">${grains}</div><div class="sg" role="group" aria-label="Measure">${metrics}</div>${crumbs()}</div>
+      ${D ? `<button class="btn q sm sumt" data-act="sum" aria-expanded="${sumOpen}">Summary ${PANEL('M9 8l-4 4 4 4M5 12h10')}</button>` : ''}</div>
+    <div class="lay ${lv > 1 ? 'wp' : ''}">${filterPanel()}<section class="stage">${body}</section>${lv > 1 ? progList() : ''}${D && sumOpen ? summary() : ''}</div>
+    <p class="demo">Demo data: fictional stations, programs and numbers. Hover the chart, or focus it and use the arrow keys, to read values.${lv < 2 ? ' Click a name to highlight it, its arrow to open the next level.' : ''}</p>`;
+  slide = false;
   if (D) { if (ready) chart(); else requestAnimationFrame(() => { ready = true; chart(); }); }
   save();
 };
-const safe = () => { try { render(); } catch (e) { $('#view').innerHTML = `<div class="note d">Something went wrong: ${esc(e.message)} <button class="link" data-act="reset">Reset view</button></div>`; console.error(e); } };
+// A render replaces the markup, so put focus and scroll positions back afterwards.
+const SCR = ['.filters', '.pills', '.pills>:nth-child(1)', '.pills>:nth-child(2)', '.pills>:nth-child(3)'];
+const safe = () => {
+  const a = document.activeElement, k = a && Object.keys(a.dataset || {})[0], at = k ? `${a.tagName}[data-${k}="${a.dataset[k]}"]${a.dataset.f || a.dataset.pick ? `[value="${a.value}"]` : ''}` : a?.id === 'svg' ? '#svg' : '', sc = SCR.map(q => [$(q)?.scrollLeft, $(q)?.scrollTop]);
+  draw();
+  SCR.forEach((q, i) => { const e = $(q); if (e && sc[i][0] != null) { e.scrollLeft = sc[i][0]; e.scrollTop = sc[i][1]; } });
+  if (at) $(at)?.focus({ preventScroll: true });
+};
+const draw = () => { try { render(); } catch (e) { $('#view').innerHTML = `<div class="note d">Something went wrong: ${esc(e.message)} <button class="link" data-act="reset">Reset view</button></div>`; console.error(e); } };
 
 /* ---------- events ---------- */
+const showSum = v => { sumOpen = slide = v; safe(); $(`[data-act="${v ? 'sumx' : 'sum'}"]`)?.focus(); };
 document.addEventListener('click', e => {
   const b = e.target.closest('button, a, [data-hi], .scrim'), d = b?.dataset || {};
   if (pop && !e.target.closest('.pop') && d.pop !== pop) { pop = null; if (!d.pop) { safe(); if (!b) return; } }
   if (!b) return;
-  if (b.tagName === 'A') e.preventDefault();
+  if (b.getAttribute('aria-disabled') === 'true') return toast(b.title);
   if (d.pop) { pop = pop === d.pop ? null : d.pop; return safe(); }
   if (d.theme != null) { S.theme = d.theme; pop = null; return safe(); }
   if (d.dens) { S.dens = d.dens; pop = null; return safe(); }
@@ -590,31 +639,39 @@ document.addEventListener('click', e => {
   if (d.grain) { if (!b.disabled) { S.grain = d.grain; hover = null; safe(); } return; }
   if (d.rng) { const n = GRAINS[D.g].count; setRange(D.g, n - +d.rng, n - 1); hover = null; return safe(); }
   if (d.metric) { S.metric = d.metric; S.gl = false; return safe(); }
-  if (d.hi) { S.hi = S.hi === d.hi ? null : d.hi; return safe(); }
-  if (d.drill) { S.path.push(d.drill); S.hi = null; hover = null; return safe(); }
+  if (d.prog) { S.path[2] = d.prog; hover = null; return safe(); }
+  if (d.hi) { S.hi = S.hi === d.hi && level() < 2 ? null : d.hi; return safe(); }
+  if (d.drill) { S.path.push(d.drill); openF.add('p0'); S.hi = null; hover = null; return safe(); }
   if (d.up != null) { S.path = S.path.slice(0, +d.up); S.hi = null; hover = null; return safe(); }
   if (d.all) { S.f[d.all] = allF()[d.all]; return safe(); }
   if (d.none) { S.f[d.none] = []; return safe(); }
   if (d.act === 'clearf') { S.f = allF(); return safe(); }
   if (d.act === 'drawer') { drawer = !drawer; return safe(); }
-  if (d.act === 'sum') { S.sum = !S.sum; return safe(); }
+  if (d.act === 'sum' || d.act === 'sumx') return showSum(!sumOpen);
   if (d.act === 'gl') { S.gl = !S.gl; return safe(); }
-  if (d.act === 'reset') { const { theme, style, dens } = S; S = { ...fresh(), theme, style, dens }; pop = null; drawer = false; return safe(); }
+  if (d.act === 'reset') { const { theme, style, dens } = S; S = { ...fresh(), theme, style, dens }; pop = null; drawer = sumOpen = false; openF = null; return safe(); }
 });
 document.addEventListener('change', e => {
   const el = e.target;
-  if (el.dataset.f) { const k = el.dataset.f, s = sel(k); el.checked ? s.add(el.value) : s.delete(el.value); S.f[k] = allF()[k].filter(v => s.has(v)); safe(); $(`[data-f="${k}"][value="${el.value}"]`)?.focus(); }
+  if (el.dataset.f) { const k = el.dataset.f, s = sel(k); el.checked ? s.add(el.value) : s.delete(el.value); S.f[k] = allF()[k].filter(v => s.has(v)); safe(); }
+  if (el.dataset.pick) {
+    const k = +el.dataset.pick, on = el.checked;
+    if (k === level()) S.hi = on ? el.value : null;
+    else { S.path = !on ? S.path.slice(0, k) : k === 1 ? [S.path[0], el.value] : S.path.map((v, i) => i === k ? el.value : v); S.hi = null; }
+    hover = null; safe();
+  }
   if (el.dataset.act === 'compet') { S.compet = el.checked; safe(); }
-  if (el.dataset.r && D?.rg) { const [a, b] = D.rg, w = el.dataset.r; setRange(D.g, w === 'a' ? +el.value : a, w === 'b' ? +el.value : b, w); hover = null; safe(); $(`[data-r="${w}"]`)?.focus(); }
+  if (el.dataset.r && D?.rg) { const [a, b] = D.rg, w = el.dataset.r; setRange(D.g, w === 'a' ? +el.value : a, w === 'b' ? +el.value : b, w); hover = null; safe(); }
 });
 document.addEventListener('input', e => { const el = e.target; if (!el.dataset.r || !D?.rg) return; const n = GRAINS[D.g].count, i = [...document.querySelectorAll('[data-r]')].map(x => +x.value), sel = $('.rsel'); sel.style.left = Math.min(...i) / (n - 1) * 100 + '%'; sel.style.width = Math.abs(i[1] - i[0]) / (n - 1) * 100 + '%'; });
 const idxAt = clientX => { const r = $('#svg').getBoundingClientRect(), x = (clientX - r.left) * geo.W / (r.width || geo.W); return Math.max(0, Math.min(geo.n - 1, Math.round((x - geo.m.l) / geo.pw * (geo.n - 1)))); };
 document.addEventListener('pointermove', e => { if (e.target.id === 'hit' && geo) showHover(idxAt(e.clientX)); });
 document.addEventListener('pointerout', e => { if (e.target.id === 'hit') showHover(null); });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (pop) { pop = null; safe(); } else if (drawer) { drawer = false; safe(); } else showHover(null); return; }
+  if (e.key === 'Escape') { if (pop) { pop = null; safe(); $('[data-pop="me"]').focus(); } else if (drawer) { drawer = false; safe(); $('.bar3 [data-act="drawer"]').focus(); } else if (sumOpen) showSum(false); else showHover(null); return; }
   if (e.target.id === 'svg' && geo && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { e.preventDefault(); const i = hover ?? -1; showHover(e.key === 'Home' ? 0 : e.key === 'End' ? geo.n - 1 : Math.max(0, Math.min(geo.n - 1, i + (e.key === 'ArrowRight' ? 1 : -1)))); }
 });
+document.addEventListener('toggle', e => { const k = e.target.dataset?.k; if (k) e.target.open ? openF.add(k) : openF.delete(k); }, true);
 document.addEventListener('focusout', e => { if (e.target.id === 'svg') showHover(null); });
 let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { applyTheme(); if (D) chart(); }, 120); });
 new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
