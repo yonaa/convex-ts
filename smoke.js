@@ -1,5 +1,5 @@
 // jsdom smoke test: node smoke.js  (set JSDOM_PATH if jsdom lives elsewhere)
-const { JSDOM } = require(process.env.JSDOM_PATH || '/Users/y444t0f6lp/Claude/Dari Scratchpad/timeblocking-test/node_modules/jsdom');
+const { JSDOM } = require(process.env.JSDOM_PATH || 'jsdom');
 const html = require('fs').readFileSync(__dirname + '/index.html', 'utf8');
 let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : (fail++, console.log('FAIL', m)); };
 const boot = pre => new JSDOM(html, { runScripts: 'dangerously', url: 'https://x.test/', pretendToBeVisual: true, beforeParse(w) { if (pre) w.localStorage.setItem('convex-ts-v1', pre); w.matchMedia = () => ({ matches: false, addEventListener() { } }); } });
