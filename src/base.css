@@ -90,10 +90,6 @@ p{margin:0}
 .steps .bad .sn{border-color:var(--danger);color:var(--danger)}
 .wzf{display:flex;flex-direction:column;gap:18px}
 .wzb{position:sticky;bottom:0;background:var(--canvas);border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.up{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px dashed var(--line2);border-radius:10px}
-.up.has{border-style:solid}
-.up .fn{font-weight:700;color:var(--strong)}
-.up input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .rep{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line2);border-radius:10px}
 
 /* timeline */
