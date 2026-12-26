@@ -1,5 +1,5 @@
-/* Convex layout: slim top bar, one centred row of pill groups, filters left, the chart fills the rest */
-/* convex: series colours tuned per theme so every line keeps 3:1 contrast on its background */
+/* Tayang layout: slim top bar, one centred row of pill groups, filters left, the chart fills the rest */
+/* series colours tuned per theme so every line keeps 3:1 contrast on its background */
 :root{--s1:#f58020;--s2:#6fa8f0;--s3:#53a6a2;--s4:#c88be6;--s5:#5cc46f;--s6:#e8789f;--s7:#e6c832;--s8:#b5aca4;--gain:#53a6a2;--loss:#f27084;--band:rgba(255,255,255,.07)}
 .light{--s1:#e06500;--s2:#1f65b8;--s3:#2b7b77;--s4:#8441a5;--s5:#1e722b;--s6:#b03a6b;--s7:#6b5900;--s8:#6b625a;--gain:#2b7b77;--loss:#b0153f;--band:rgba(0,0,0,.06)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

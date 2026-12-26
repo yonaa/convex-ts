@@ -1,11 +1,11 @@
-# Convex: TV audience time series
+# Tayang: TV audience time series
 
-Clickable demo of a TV audience explorer, rebuilt from the "Convex - Time Series Analysis" design in the Time Blocking style. Fictional stations, programs, audience sizes and numbers.
+Clickable demo of a TV audience explorer, rebuilt from the original "Time Series Analysis" design in the Time Blocking style. Fictional stations, programs, audience sizes and numbers.
 
-- Introduction: https://yonaa.github.io/convex-ts/
-- Demo: https://yonaa.github.io/convex-ts/demo/
+- Introduction: https://yonaa.github.io/tayang/
+- Demo: https://yonaa.github.io/tayang/demo/
 - Single self-contained page: `demo/index.html` (vanilla JS, SVG charts, state in localStorage)
-- Source: `src/` (head, TB base CSS, convex CSS, embedded fonts, seeded data library, app); `./build.sh` builds `demo/index.html`
+- Source: `src/` (head, TB base CSS, series CSS, embedded fonts, seeded data library, app); `./build.sh` builds `demo/index.html`
 - Test: `node smoke.js` (jsdom; set `JSDOM_PATH` if jsdom lives elsewhere)
 
 ## What changed from the design

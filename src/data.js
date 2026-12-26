@@ -1,4 +1,4 @@
-// Convex demo data library. Fictional stations, programs, cities and audience numbers; deterministic so every load matches.
+// Tayang demo data library. Fictional stations, programs, cities and audience numbers; deterministic so every load matches.
 const TODAY = new Date(2026, 11, 22); // Tue 22 Dec 2026
 
 // Deterministic noise in [-1, 1] from any list of keys.
